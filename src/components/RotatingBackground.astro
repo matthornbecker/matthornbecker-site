@@ -1,0 +1,95 @@
+---
+// Ambient, auto-rotating full-bleed background. No controls, no manual
+// navigation — a slow continuous cross-fade, inspired by
+// lenasteinkuehler.com. Decorative only, so it's hidden from assistive tech;
+// the actual page content carries the meaning.
+interface Photo {
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+}
+
+interface Props {
+	photos: Photo[];
+	/** Seconds each image stays fully visible before cross-fading to the next. */
+	intervalSeconds?: number;
+}
+
+const { photos, intervalSeconds = 7 } = Astro.props;
+---
+
+{
+	photos.length > 0 && (
+		<div class="rotating-bg" aria-hidden="true" data-interval={intervalSeconds}>
+			{photos.map((photo, i) => (
+				<img
+					src={photo.src}
+					alt=""
+					width={photo.width || undefined}
+					height={photo.height || undefined}
+					class="rotating-bg__image"
+					class:list={[{ 'is-active': i === 0 }]}
+					loading={i === 0 ? 'eager' : 'lazy'}
+					fetchpriority={i === 0 ? 'high' : 'auto'}
+					decoding="async"
+				/>
+			))}
+			<div class="rotating-bg__scrim" />
+		</div>
+	)
+}
+
+<style>
+	.rotating-bg {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		background: var(--color-text);
+	}
+
+	.rotating-bg__image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		transition: opacity 2.5s ease;
+	}
+
+	.rotating-bg__image.is-active {
+		opacity: 1;
+	}
+
+	.rotating-bg__scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.45) 100%);
+	}
+</style>
+
+<script>
+	function initRotatingBackgrounds() {
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		document.querySelectorAll<HTMLElement>('.rotating-bg').forEach((container) => {
+			const images = Array.from(container.querySelectorAll<HTMLImageElement>('.rotating-bg__image'));
+			if (images.length <= 1 || reduceMotion) return;
+
+			const intervalMs = Number(container.dataset.interval ?? 7) * 1000;
+			let activeIndex = images.findIndex((img) => img.classList.contains('is-active'));
+			if (activeIndex < 0) activeIndex = 0;
+
+			window.setInterval(() => {
+				const nextIndex = (activeIndex + 1) % images.length;
+				images[activeIndex].classList.remove('is-active');
+				images[nextIndex].classList.add('is-active');
+				activeIndex = nextIndex;
+			}, intervalMs);
+		});
+	}
+
+	initRotatingBackgrounds();
+	document.addEventListener('astro:page-load', initRotatingBackgrounds);
+</script>

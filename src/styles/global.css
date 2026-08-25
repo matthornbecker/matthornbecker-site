@@ -1,0 +1,202 @@
+/* ------------------------------------------------------------------------
+   Editorial/lifestyle base styles: generous whitespace, full-bleed imagery,
+   a quiet serif/sans pairing. Design reference: fishpondusa.com's layout
+   rhythm (not its e-commerce UI) + lenasteinkuehler.com's ambient rotating
+   background.
+   ------------------------------------------------------------------------ */
+
+:root {
+	--color-bg: #faf8f5;
+	--color-bg-elevated: #ffffff;
+	--color-text: #1a1a18;
+	--color-text-muted: #5c5952;
+	--color-line: #e4e0d8;
+	--color-accent: #8a7a5c;
+
+	--font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+	--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+	--content-max-width: 74rem;
+	--gutter: clamp(1.25rem, 4vw, 3.5rem);
+	--space-xs: 0.5rem;
+	--space-sm: 1rem;
+	--space-md: 2rem;
+	--space-lg: 4rem;
+	--space-xl: 7rem;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--color-bg);
+	color-scheme: light;
+}
+
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: var(--font-sans);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+img,
+picture,
+svg {
+	max-width: 100%;
+	display: block;
+}
+
+a {
+	color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-serif);
+	font-weight: 500;
+	line-height: 1.15;
+	margin: 0 0 var(--space-sm);
+	letter-spacing: -0.01em;
+}
+
+h1 {
+	font-size: clamp(2.25rem, 5vw, 3.75rem);
+}
+
+h2 {
+	font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+h3 {
+	font-size: 1.25rem;
+}
+
+p {
+	margin: 0 0 var(--space-sm);
+}
+
+ul,
+ol {
+	padding-left: 1.25em;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.skip-link {
+	position: absolute;
+	left: var(--space-sm);
+	top: -3rem;
+	background: var(--color-text);
+	color: var(--color-bg);
+	padding: 0.6em 1em;
+	z-index: 100;
+	transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+	top: var(--space-sm);
+}
+
+/* Centered content column used by most page sections. */
+.container {
+	max-width: var(--content-max-width);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+/* Breaks a section out to the full viewport width, regardless of its
+   ancestor's max-width container. */
+.full-bleed {
+	width: 100vw;
+	position: relative;
+	left: 50%;
+	right: 50%;
+	margin-left: -50vw;
+	margin-right: -50vw;
+}
+
+.prose :where(p, ul, ol, blockquote) {
+	max-width: 68ch;
+}
+
+.prose h2 {
+	margin-top: var(--space-lg);
+}
+
+.prose a {
+	text-decoration-color: var(--color-line);
+	text-underline-offset: 0.2em;
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	padding: 0.75em 1.5em;
+	font-family: var(--font-sans);
+	font-size: 0.9375rem;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	text-decoration: none;
+	border: 1px solid var(--color-text);
+	color: var(--color-text);
+	background: transparent;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease;
+}
+
+.button:hover,
+.button:focus-visible {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+
+.button--primary {
+	background: var(--color-text);
+	color: var(--color-bg);
+}
+
+.button--primary:hover,
+.button--primary:focus-visible {
+	background: var(--color-accent);
+	border-color: var(--color-accent);
+}
+
+.eyebrow {
+	display: block;
+	font-family: var(--font-sans);
+	font-size: 0.8125rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--color-text-muted);
+	margin-bottom: var(--space-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

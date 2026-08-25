@@ -1,0 +1,62 @@
+---
+// Square-tile grid for the Instagram feed, styled after fishpondusa.com's
+// grid but fully custom (no third-party widget/branding). Each tile is a
+// plain link out to the original Instagram post.
+interface Photo {
+	id: string;
+	src: string;
+	alt: string;
+	url: string;
+	caption?: string | null;
+}
+
+interface Props {
+	photos: Photo[];
+}
+
+const { photos } = Astro.props;
+---
+
+<ul class="instagram-grid">
+	{
+		photos.map((photo) => (
+			<li>
+				<a class="instagram-grid__item" href={photo.url} target="_blank" rel="noopener noreferrer">
+					<img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.instagram-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+		gap: 20px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.instagram-grid__item {
+		display: block;
+		position: relative;
+		aspect-ratio: 1 / 1;
+		overflow: hidden;
+		background: var(--color-line);
+	}
+
+	.instagram-grid__item img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.4s ease;
+	}
+
+	.instagram-grid__item:hover img,
+	.instagram-grid__item:focus-visible img {
+		transform: scale(1.03);
+	}
+</style>

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import photosData from '../../data/photos.json';
+
+type Photo = {
+	slug: string;
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+	caption: string | null;
+	tags: string[];
+};
+
+const photos = photosData as Photo[];
+const description = 'A running photo gallery, generated automatically from whatever is newest.';
+---
+
+<BaseLayout title="Photos" description={description}>
+	<header class="container photos-header">
+		<h1>Photos</h1>
+		<p>{photos.length} photo{photos.length === 1 ? '' : 's'}, newest first.</p>
+	</header>
+
+	<section class="container">
+		{
+			photos.length > 0 ? (
+				<PhotoGrid photos={photos} />
+			) : (
+				<p class="photos-empty">
+					No photos yet. Drop image files into <code>/public/photos</code> and they'll show up here on the
+					next build.
+				</p>
+			)
+		}
+	</section>
+</BaseLayout>
+
+<style>
+	.photos-header {
+		padding-block: var(--space-lg) var(--space-md);
+	}
+
+	.photos-header p {
+		color: var(--color-text-muted);
+	}
+
+	.photos-empty {
+		color: var(--color-text-muted);
+		padding-block: var(--space-lg);
+	}
+</style>

@@ -1,0 +1,63 @@
+---
+interface Photo {
+	slug: string;
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+	caption?: string | null;
+}
+
+interface Props {
+	photos: Photo[];
+}
+
+const { photos } = Astro.props;
+---
+
+<ul class="photo-grid">
+	{
+		photos.map((photo) => (
+			<li class="photo-grid__item">
+				<figure>
+					<img
+						src={photo.src}
+						alt={photo.alt}
+						width={photo.width || undefined}
+						height={photo.height || undefined}
+						loading="lazy"
+						decoding="async"
+					/>
+					{photo.caption && <figcaption>{photo.caption}</figcaption>}
+				</figure>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.photo-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: clamp(0.5rem, 1.5vw, 1.25rem);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.photo-grid__item figure {
+		margin: 0;
+	}
+
+	.photo-grid__item img {
+		width: 100%;
+		height: auto;
+		background: var(--color-line);
+	}
+
+	.photo-grid__item figcaption {
+		margin-top: 0.5em;
+		font-size: 0.875rem;
+		color: var(--color-text-muted);
+	}
+</style>

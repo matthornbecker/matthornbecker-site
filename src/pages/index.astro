@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RotatingBackground from '../components/RotatingBackground.astro';
+import InstagramGrid from '../components/InstagramGrid.astro';
+import { PERSON, SITE_DESCRIPTION } from '../consts';
+import heroPhotosData from '../data/hero.json';
+import photosData from '../data/photos.json';
+import instagramPhotosData from '../data/instagram.json';
+
+type HeroPhoto = { src: string; alt: string; width: number; height: number };
+const heroPhotos = heroPhotosData as HeroPhoto[];
+const recentPhotos = (photosData as HeroPhoto[]).slice(0, 4);
+
+type InstagramPhoto = { id: string; src: string; alt: string; url: string };
+const instagramPhotos = instagramPhotosData as InstagramPhoto[];
+---
+
+<BaseLayout title="Matt Hornbecker" description={SITE_DESCRIPTION}>
+	<section class="hero full-bleed">
+		<RotatingBackground photos={heroPhotos} />
+		<div class="hero__content container">
+			<span class="eyebrow hero__eyebrow">Photography &amp; life updates</span>
+			<h1>{PERSON.name}</h1>
+			<p class="hero__intro">
+				[TODO: one or two sentences of real homepage intro copy.]
+			</p>
+			<div class="hero__actions">
+				<a class="button button--primary" href="/photos">See the photos</a>
+			</div>
+		</div>
+	</section>
+
+	{
+		recentPhotos.length > 0 && (
+			<section class="container home-section">
+				<div class="home-section__header">
+					<h2>Recent photos</h2>
+					<a href="/photos">View all &rarr;</a>
+				</div>
+				<ul class="recent-photos">
+					{recentPhotos.map((photo) => (
+						<li>
+							<img src={photo.src} alt={photo.alt} width={photo.width || undefined} height={photo.height || undefined} loading="lazy" decoding="async" />
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+
+	{
+		instagramPhotos.length > 0 && (
+			<section class="container home-section">
+				<div class="home-section__header">
+					<h2>On Instagram</h2>
+					<a href={PERSON.instagramUrl} target="_blank" rel="noopener noreferrer">View profile &rarr;</a>
+				</div>
+				<InstagramGrid photos={instagramPhotos} />
+			</section>
+		)
+	}
+</BaseLayout>
+
+<style>
+	.hero {
+		position: relative;
+		min-height: 90vh;
+		display: flex;
+		align-items: flex-end;
+		color: #fff;
+	}
+
+	.hero__content {
+		position: relative;
+		z-index: 1;
+		padding-block: var(--space-xl) var(--space-lg);
+		max-width: 40rem;
+	}
+
+	.hero__eyebrow {
+		color: rgba(255, 255, 255, 0.8);
+	}
+
+	.hero h1 {
+		color: #fff;
+	}
+
+	.hero__intro {
+		font-size: 1.125rem;
+		max-width: 34ch;
+		color: rgba(255, 255, 255, 0.92);
+	}
+
+	.hero__actions {
+		display: flex;
+		gap: var(--space-sm);
+		margin-top: var(--space-md);
+		flex-wrap: wrap;
+	}
+
+	.hero .button {
+		border-color: #fff;
+		color: #fff;
+	}
+
+	.hero .button:hover,
+	.hero .button:focus-visible {
+		background: #fff;
+		color: var(--color-text);
+	}
+
+	.hero .button--primary {
+		background: #fff;
+		color: var(--color-text);
+	}
+
+	.hero .button--primary:hover,
+	.hero .button--primary:focus-visible {
+		background: var(--color-accent);
+		border-color: var(--color-accent);
+		color: #fff;
+	}
+
+	.home-section {
+		padding-block: var(--space-lg);
+	}
+
+	.home-section__header {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-bottom: var(--space-md);
+	}
+
+	.home-section__header a {
+		font-size: 0.9375rem;
+		text-decoration: none;
+	}
+
+	.recent-photos {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+		gap: var(--space-sm);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.recent-photos img {
+		width: 100%;
+		height: 16rem;
+		object-fit: cover;
+		background: var(--color-line);
+	}
+</style>

@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+/**
+ * Build-time photo gallery generator.
+ *
+ * Scans /public/photos (and the smaller /public/hero folder used for the
+ * homepage's rotating background) and writes plain JSON data files that the
+ * Astro pages import at build time. This is a one-shot script — it runs once
+ * per `npm run dev` / `npm run build` (see the pre* hooks in package.json),
+ * NOT a long-running watcher. Adding a photo via GitHub's web UI triggers a
+ * fresh Cloudflare Pages build, which reruns this script and regenerates the
+ * gallery automatically.
+ */
+import { readdir, readFile, mkdir, writeFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const PHOTOS_DIR = path.join(ROOT, 'public', 'photos');
+const HERO_DIR = path.join(ROOT, 'public', 'hero');
+const DATA_DIR = path.join(ROOT, 'src', 'data');
+const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
+
+/** Turn "grand-canyon_sunset-02.jpg" into "Grand canyon sunset". */
+function altFromFilename(filename) {
+	const base = filename.replace(/\.[^.]+$/, '');
+	const words = base
+		.replace(/[-_]+/g, ' ')
+		.replace(/\d+$/, '')
+		.trim()
+		.toLowerCase();
+	if (!words) return 'Untitled photo';
+	return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function slugFromFilename(filename) {
+	return filename
+		.replace(/\.[^.]+$/, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+}
+
+async function readMetadataOverrides(dir) {
+	try {
+		const raw = await readFile(path.join(dir, 'metadata.json'), 'utf-8');
+		return JSON.parse(raw);
+	} catch (err) {
+		if (err.code !== 'ENOENT') {
+			console.warn(`[generate-photos] Could not parse metadata.json in ${dir}: ${err.message}`);
+		}
+		return {};
+	}
+}
+
+async function listImageFiles(dir) {
+	try {
+		const entries = await readdir(dir, { withFileTypes: true });
+		return entries
+			.filter((e) => e.isFile() && IMAGE_EXTENSIONS.has(path.extname(e.name).toLowerCase()))
+			.map((e) => e.name)
+			.sort();
+	} catch (err) {
+		if (err.code === 'ENOENT') return [];
+		throw err;
+	}
+}
+
+async function buildPhotoRecord(dir, urlBase, filename, overrides) {
+	const filePath = path.join(dir, filename);
+	const [meta, fileStat] = await Promise.all([sharp(filePath).metadata(), stat(filePath)]);
+	const override = overrides[filename] ?? {};
+
+	return {
+		slug: override.slug ?? slugFromFilename(filename),
+		filename,
+		src: `${urlBase}/${filename}`,
+		width: meta.width ?? 0,
+		height: meta.height ?? 0,
+		alt: override.alt ?? altFromFilename(filename),
+		caption: override.caption ?? null,
+		tags: override.tags ?? [],
+		featured: override.featured === true,
+		date: override.date ?? fileStat.mtime.toISOString(),
+	};
+}
+
+async function main() {
+	await mkdir(PHOTOS_DIR, { recursive: true });
+	await mkdir(HERO_DIR, { recursive: true });
+	await mkdir(DATA_DIR, { recursive: true });
+
+	const [photoOverrides, heroOverrides] = await Promise.all([
+		readMetadataOverrides(PHOTOS_DIR),
+		readMetadataOverrides(HERO_DIR),
+	]);
+
+	const photoFiles = await listImageFiles(PHOTOS_DIR);
+	const photos = await Promise.all(
+		photoFiles.map((filename) => buildPhotoRecord(PHOTOS_DIR, '/photos', filename, photoOverrides))
+	);
+	photos.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+	const heroFiles = await listImageFiles(HERO_DIR);
+	let hero = await Promise.all(
+		heroFiles.map((filename) => buildPhotoRecord(HERO_DIR, '/hero', filename, heroOverrides))
+	);
+
+	// No dedicated /public/hero images? Fall back to featured (or newest) gallery photos
+	// so the homepage still has something to rotate through.
+	if (hero.length === 0 && photos.length > 0) {
+		const featured = photos.filter((p) => p.featured);
+		hero = (featured.length > 0 ? featured : photos).slice(0, 8);
+	}
+
+	await writeFile(path.join(DATA_DIR, 'photos.json'), JSON.stringify(photos, null, 2) + '\n');
+	await writeFile(path.join(DATA_DIR, 'hero.json'), JSON.stringify(hero, null, 2) + '\n');
+
+	console.log(
+		`[generate-photos] Wrote ${photos.length} gallery photo(s) and ${hero.length} hero photo(s).`
+	);
+}
+
+main().catch((err) => {
+	console.error('[generate-photos] Failed:', err);
+	process.exitCode = 1;
+});

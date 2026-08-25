@@ -1,0 +1,3 @@
+{
+  "_comment": "Optional. Drop images here to hand-pick the homepage's rotating background set. If this folder is empty, the homepage falls back to your featured (or newest) photos from /public/photos. Same metadata.json override format as /public/photos."
+}

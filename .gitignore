@@ -141,3 +141,13 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Astro
+.astro/
+
+# Generated at build time by scripts/generate-photos.mjs and
+# scripts/generate-instagram.mjs — regenerated on every `npm run dev` /
+# `npm run build`, never hand-edited.
+src/data/photos.json
+src/data/hero.json
+src/data/instagram.json

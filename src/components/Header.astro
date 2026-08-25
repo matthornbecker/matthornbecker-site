@@ -1,0 +1,74 @@
+---
+import { NAV_LINKS, SITE_TITLE } from '../consts';
+
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string) {
+	if (href === '/') return currentPath === '/';
+	return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header">
+	<div class="container site-header__inner">
+		<a class="site-header__wordmark" href="/">{SITE_TITLE}</a>
+		<nav aria-label="Primary">
+			<ul class="site-header__nav">
+				{
+					NAV_LINKS.map((link) => (
+						<li>
+							<a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+								{link.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: relative;
+		z-index: 10;
+		padding-block: var(--space-md);
+	}
+
+	.site-header__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-md);
+		flex-wrap: wrap;
+	}
+
+	.site-header__wordmark {
+		font-family: var(--font-serif);
+		font-size: 1.25rem;
+		text-decoration: none;
+		letter-spacing: -0.01em;
+	}
+
+	.site-header__nav {
+		display: flex;
+		gap: clamp(1rem, 3vw, 2rem);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.site-header__nav a {
+		text-decoration: none;
+		font-size: 0.9375rem;
+		letter-spacing: 0.02em;
+		padding-bottom: 0.2em;
+		border-bottom: 1px solid transparent;
+	}
+
+	.site-header__nav a:hover,
+	.site-header__nav a:focus-visible,
+	.site-header__nav a[aria-current='page'] {
+		border-bottom-color: currentColor;
+	}
+</style>
