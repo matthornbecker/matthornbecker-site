@@ -2,10 +2,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// TODO: replace with the real production domain once it's chosen/registered.
-// This must be correct before launch — it feeds canonical URLs, OG tags,
-// the sitemap, and robots.txt.
-const SITE_URL = 'https://matthornbecker.com';
+// Feeds canonical URLs, OG tags, the sitemap, and robots.txt.
+const SITE_URL = 'https://matthornbecker.xyz';
 
 // https://astro.build/config
 export default defineConfig({
