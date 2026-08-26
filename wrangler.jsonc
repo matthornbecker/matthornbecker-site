@@ -1,0 +1,11 @@
+{
+	// Deploys this as a purely static site on Cloudflare's Workers platform
+	// (the modern replacement for a classic "Pages" project) — no Worker
+	// script involved, just the static build output from `npm run build`.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "matthornbecker-site",
+	"compatibility_date": "2026-08-25",
+	"assets": {
+		"directory": "./dist"
+	}
+}
