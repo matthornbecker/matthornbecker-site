@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorkCard from '../../components/WorkCard.astro';
+import Resume from '../../components/Resume.astro';
 import { getCollection } from 'astro:content';
+import { PERSON } from '../../consts';
 
 const entries = (await getCollection('work', ({ data }) => !data.draft)).sort(
 	(a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -15,8 +17,16 @@ const description = 'Selected projects — what I built, the tools I used, and w
 <BaseLayout title="Work" description={description}>
 	<header class="container work-header">
 		<h1>Work</h1>
-		<p>{entries.length} project{entries.length === 1 ? '' : 's'}.</p>
+		<a class="button button--accent button--small work-header__resume" href={PERSON.resumeUrl}>
+			Download resume (PDF)
+		</a>
 	</header>
+
+	<div class="container">
+		<Resume />
+	</div>
+
+	<h2 class="container work-projects-heading">Selected work</h2>
 
 	{
 		allTags.length > 0 && (
@@ -59,8 +69,12 @@ const description = 'Selected projects — what I built, the tools I used, and w
 		padding-block: var(--space-lg) var(--space-md);
 	}
 
-	.work-header p {
-		color: var(--color-text-muted);
+	.work-header__resume {
+		margin-top: var(--space-sm);
+	}
+
+	.work-projects-heading {
+		padding-top: var(--space-lg);
 	}
 
 	.work-tags {

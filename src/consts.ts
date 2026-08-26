@@ -10,8 +10,8 @@ export const PERSON = {
 	name: 'Matt Hornbecker',
 	// TODO: confirm the public-facing contact email before launch.
 	email: 'mhornbecker24@gmail.com',
-	jobTitle: 'TODO: your title, e.g. "Software Engineer"',
-	// TODO: add a real /resume.pdf to /public before launch.
+	// TODO: confirm this reads the way you want on the About page lede.
+	jobTitle: 'Marketing Automation Consultant',
 	resumeUrl: '/resume.pdf',
 	sameAs: [
 		'https://www.instagram.com/hi_iamhornbeck/',

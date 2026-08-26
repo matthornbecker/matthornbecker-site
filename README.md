@@ -98,8 +98,7 @@ The homepage's "On Instagram" section is generated at build time by `scripts/gen
 
 - **Domain**: `astro.config.mjs` is set to `https://matthornbecker.xyz` (feeds canonical URLs, Open Graph tags, the sitemap, and `robots.txt`), but the domain itself still needs to be connected to the Cloudflare Worker under its **Domains** tab — until then, the site is only reachable at its `*.workers.dev` URL.
 - **About page content**: `src/pages/about.astro` has `[TODO: ...]` placeholders for the bio, role/title, city, and the direct "who is this and what do they do" opening line.
-- **Resume**: add the actual file at `public/resume.pdf` (the About page already links to `/resume.pdf`).
-- **Job title**: `src/consts.ts` (`PERSON.jobTitle`) is still a placeholder.
+- **Headshot**: the About page shows a photo at `/public/headshot.jpg` (left column, next to the bio) — add that file (recommended: a 4:5 portrait crop, at least 600×750).
 - **Default social share image**: `src/components/SeoHead.astro` falls back to `/og-default.jpg` when a page doesn't set its own `image`. Add that file to `/public` (recommended: 1200×630).
 - **Photos & hero images**: both `/public/photos` and `/public/hero` are currently empty aside from their `metadata.json` placeholders.
 

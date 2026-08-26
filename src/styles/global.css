@@ -185,6 +185,24 @@ ol {
 	border-color: var(--color-accent);
 }
 
+.button--accent {
+	background: var(--color-accent);
+	border-color: var(--color-accent);
+	color: #fff;
+}
+
+.button--accent:hover,
+.button--accent:focus-visible {
+	background: var(--color-text);
+	border-color: var(--color-text);
+	color: var(--color-bg);
+}
+
+.button--small {
+	padding: 0.5em 1em;
+	font-size: 0.8125rem;
+}
+
 .eyebrow {
 	display: block;
 	font-family: var(--font-sans);

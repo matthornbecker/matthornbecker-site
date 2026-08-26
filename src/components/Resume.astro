@@ -1,0 +1,281 @@
+---
+// On-page resume, styled to match the site rather than just linking out to
+// a file. Source content: public/resume.docx. References with third-party
+// phone numbers are intentionally left off — a resume shared privately with
+// a hiring manager is a different context from a public web page.
+interface Job {
+	company: string;
+	role: string;
+	location: string;
+	dates: string;
+	bullets: string[];
+}
+
+const jobs: Job[] = [
+	{
+		company: 'Hornbecker Consulting LLC',
+		role: 'Owner',
+		location: 'Whitefish, MT',
+		dates: 'March 2023 – Current',
+		bullets: [
+			'Lead weekly client meetings to guide marketing automation strategy, review campaign performance, and align cross-functional teams on priorities and deliverables.',
+			'Orchestrate end-to-end Marketo migration projects, consolidating platforms, mapping data fields, and ensuring seamless integration with CRM systems like Salesforce.',
+			'Streamline lead source tracking processes by implementing standardized data entry and reporting frameworks, improving lead attribution accuracy and reporting ease.',
+			'Design and implement data management strategies to create lifecycle-focused segments, powering multi-channel campaigns that elevated engagement across key audiences.',
+		],
+	},
+	{
+		company: 'Tebra',
+		role: 'Marketing Automation Manager',
+		location: 'Whitefish, MT',
+		dates: 'March 2022 – November 2023',
+		bullets: [
+			'Collaborated with cross-functional stakeholders to consolidate two marketing automation platforms into one, while accounting for a similar CRM migration.',
+			'Developed segmentation strategies to deliver targeted messaging to key customer segments along the buyer journey.',
+			'Established multi-channel attribution programs with best practices to ensure teams were able to demonstrate ROI and visualize each touch point along the buyer path through Salesforce reporting.',
+			'Attained expertise in a new marketing automation platform in order to optimize business processes through collaboration with partnering stakeholders. Utilized gained expertise to successfully migrate all initiatives and data into the preferred existing platform.',
+		],
+	},
+	{
+		company: 'Perficient Digital',
+		role: 'Senior Marketo Consultant (MCSA)',
+		location: 'Bozeman, MT',
+		dates: 'June 2019 – January 2022',
+		bullets: [
+			'Facilitated the onboardings of multiple clients to Marketo platform, ensuring implementations were scalable and that all business requirements were met.',
+			'Implemented intricate multi-touchpoint nurture strategy marketing initiatives, ensuring alignment with all stakeholder needs.',
+			'Established process of taking in consumer data from a CRM, pushing that data into a marketing automation platform, parsing pertinent appointment information, and delivering it as a push notification to the end consumer.',
+			'Presented multiple complex projects and processes to clients in organized and detailed fashion. Presentations ranged from thirty minutes to two hours.',
+			'Created detailed documentation to ensure clients understood complex processes and to guarantee projects would have a long-term positive impact for teams.',
+		],
+	},
+	{
+		company: 'Foundant Technologies',
+		role: 'Marketing Services',
+		location: 'Bozeman, MT',
+		dates: 'August 2017 – March 2019',
+		bullets: [
+			'Collaborated with Content and Lead Generation teams to develop email campaigns leading to increased client engagement.',
+			'Reported on campaign effectiveness to drive improvements on specific digital marketing metrics.',
+			'Coordinated with the Cross-Sell team to implement new strategies aimed at highlighting the streamlined integration of other products.',
+			'Created onboarding training materials for incoming interns to quickly learn current marketing systems and processes.',
+		],
+	},
+];
+
+const certifications = ['Marketo Certified Expert (current)', 'Marketo Certified Solutions Architect (exp. 2024)'];
+
+const tools = [
+	'Marketo',
+	'Eloqua',
+	'Salesforce',
+	'Excel',
+	'Figma',
+	'Miro',
+	'Lucidchart',
+	'Zapier',
+	'Workato',
+	'Asana',
+	'Jira',
+	'HTML',
+	'CSS',
+	'Microsoft Teams',
+	'Slack',
+];
+
+const education = {
+	school: 'Montana State University School of Business',
+	detail: 'Double Business Major: Marketing and Management',
+	date: 'Graduation: December 2018',
+};
+
+const awards = ['Leadership Fellow Certificate Program at Montana State University', 'Boy Scout – Eagle Scout Rank (January 2013)'];
+---
+
+<div class="resume">
+	<h2>Experience</h2>
+	<ol class="resume__jobs">
+		{
+			jobs.map((job) => (
+				<li class="resume__job">
+					<div class="resume__job-header">
+						<p class="resume__role">
+							{job.company} <span class="resume__role-sep">—</span> {job.role}
+						</p>
+						<p class="resume__dates">{job.dates}</p>
+					</div>
+					<p class="resume__location">{job.location}</p>
+					<ul class="resume__bullets">
+						{job.bullets.map((bullet) => (
+							<li>{bullet}</li>
+						))}
+					</ul>
+				</li>
+			))
+		}
+	</ol>
+
+	<div class="resume__grid">
+		<div>
+			<h2>Skills</h2>
+			<ul class="resume__certs">
+				{certifications.map((cert) => (
+					<li>{cert}</li>
+				))}
+			</ul>
+			<ul class="resume__tags">
+				{tools.map((tool) => (
+					<li>{tool}</li>
+				))}
+			</ul>
+		</div>
+
+		<div>
+			<h2>Education</h2>
+			<p class="resume__school">{education.school}</p>
+			<p class="resume__detail">{education.detail}</p>
+			<p class="resume__date">{education.date}</p>
+
+			<h2 class="resume__heading--spaced">Awards</h2>
+			<ul class="resume__awards">
+				{awards.map((award) => (
+					<li>{award}</li>
+				))}
+			</ul>
+		</div>
+	</div>
+</div>
+
+<style>
+	.resume {
+		padding-block: var(--space-lg);
+		border-top: 1px solid var(--color-line);
+	}
+
+	.resume__jobs {
+		list-style: none;
+		margin: 0 0 var(--space-lg);
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-lg);
+	}
+
+	.resume__job-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--space-sm);
+		flex-wrap: wrap;
+	}
+
+	.resume__role {
+		font-family: var(--font-serif);
+		font-size: 1.125rem;
+		margin: 0;
+	}
+
+	.resume__role-sep {
+		color: var(--color-text-muted);
+	}
+
+	.resume__dates {
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+		white-space: nowrap;
+		margin: 0;
+	}
+
+	.resume__location {
+		font-size: 0.9375rem;
+		color: var(--color-text-muted);
+		margin: 0.2em 0 0.8em;
+	}
+
+	.resume__bullets {
+		margin: 0;
+		padding-left: 1.1em;
+	}
+
+	.resume__bullets li {
+		margin-bottom: 0.5em;
+	}
+
+	.resume__bullets li:last-child {
+		margin-bottom: 0;
+	}
+
+	.resume__grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-xl);
+	}
+
+	.resume__certs {
+		list-style: none;
+		margin: 0 0 var(--space-sm);
+		padding: 0;
+		font-size: 0.9375rem;
+	}
+
+	.resume__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5em;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.resume__tags li {
+		font-size: 0.75rem;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+		border: 1px solid var(--color-line);
+		padding: 0.3em 0.7em;
+	}
+
+	.resume__school {
+		font-family: var(--font-serif);
+		font-size: 1.0625rem;
+		margin: 0;
+	}
+
+	.resume__detail {
+		font-size: 0.9375rem;
+		color: var(--color-text-muted);
+		margin: 0.2em 0;
+	}
+
+	.resume__date {
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+		margin: 0;
+	}
+
+	.resume__heading--spaced {
+		margin-top: var(--space-md);
+	}
+
+	.resume__awards {
+		margin: 0;
+		padding-left: 1.1em;
+		font-size: 0.9375rem;
+	}
+
+	.resume__awards li {
+		margin-bottom: 0.4em;
+	}
+
+	@media (max-width: 46rem) {
+		.resume__grid {
+			grid-template-columns: 1fr;
+			gap: var(--space-lg);
+		}
+	}
+</style>

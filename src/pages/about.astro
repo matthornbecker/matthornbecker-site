@@ -2,46 +2,44 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PERSON } from '../consts';
 
-const description =
-	"Who Matt Hornbecker is and what he does — bio, resume, and contact info, written for anyone sizing him up for a role.";
+const description = "Who Matt Hornbecker is and what he does — bio and contact info, written for anyone sizing him up for a role.";
 ---
 
 <BaseLayout title="About" description={description}>
-	<article class="container about prose">
+	<article class="container about">
 		<h1>About</h1>
 
-		<!--
-			TODO: This opening paragraph is the direct, AEO-friendly answer to
-			"who is this person and what do they do." Keep it as the first
-			thing on the page, keep it factual and specific (role, domain,
-			what you're known for), and keep it short — one or two sentences.
-		-->
-		<p class="about__lede">
-			Matt Hornbecker is a {PERSON.jobTitle} based in [TODO: city]. [TODO: one more sentence on what you
-			actually do day-to-day and what you're known for — this paragraph is what an interviewer or an AI
-			answer engine should be able to lift verbatim.]
-		</p>
+		<div class="about__grid">
+			<div class="about__photo">
+				<img src="/headshot.jpg" alt="Portrait of Matt Hornbecker" width="600" height="750" />
+			</div>
 
-		<h2>Background</h2>
-		<p>
-			[TODO: 2–3 paragraphs of bio. What you've worked on, what you care about, how you got here. Keep it
-			specific — concrete projects and outcomes read better than adjectives.]
-		</p>
+			<div class="about__content prose">
+				<!--
+					TODO: This opening paragraph is the direct, AEO-friendly answer to
+					"who is this person and what do they do." Keep it as the first
+					thing on the page, keep it factual and specific (role, domain,
+					what you're known for), and keep it short — one or two sentences.
+				-->
+				<p class="about__lede">
+					Matt Hornbecker is a {PERSON.jobTitle} based in [TODO: city]. [TODO: one more sentence on what you
+					actually do day-to-day and what you're known for — this paragraph is what an interviewer or an AI
+					answer engine should be able to lift verbatim.]
+				</p>
 
-		<h2>Resume</h2>
-		<p>
-			<a class="button" href={PERSON.resumeUrl}>Download resume (PDF)</a>
-		</p>
-		<p class="about__note">
-			[TODO: add the actual file at <code>/public{PERSON.resumeUrl}</code> before launch — this link is wired
-			up but the file doesn't exist yet.]
-		</p>
+				<h2>Background</h2>
+				<p>
+					[TODO: 2–3 paragraphs of bio. What you've worked on, what you care about, how you got here. Keep it
+					specific — concrete projects and outcomes read better than adjectives.]
+				</p>
 
-		<h2>Contact</h2>
-		<ul class="about__contact">
-			<li>Email: <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a></li>
-			{PERSON.sameAs.map((url) => <li><a href={url}>{url}</a></li>)}
-		</ul>
+				<h2>Contact</h2>
+				<ul class="about__contact">
+					<li>Email: <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a></li>
+					{PERSON.sameAs.map((url) => <li><a href={url}>{url}</a></li>)}
+				</ul>
+			</div>
+		</div>
 	</article>
 </BaseLayout>
 
@@ -50,20 +48,40 @@ const description =
 		padding-block: var(--space-lg) var(--space-xl);
 	}
 
+	.about__grid {
+		display: grid;
+		grid-template-columns: minmax(220px, 320px) 1fr;
+		gap: var(--space-xl);
+		align-items: start;
+		margin-top: var(--space-lg);
+	}
+
+	.about__photo img {
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		border-radius: 1rem;
+		background: var(--color-line);
+	}
+
 	.about__lede {
 		font-family: var(--font-serif);
 		font-size: 1.375rem;
 		line-height: 1.5;
-		max-width: 42ch;
-	}
-
-	.about__note {
-		font-size: 0.875rem;
-		color: var(--color-text-muted);
 	}
 
 	.about__contact {
 		list-style: none;
 		padding: 0;
+	}
+
+	@media (max-width: 46rem) {
+		.about__grid {
+			grid-template-columns: 1fr;
+		}
+
+		.about__photo {
+			max-width: 20rem;
+		}
 	}
 </style>
