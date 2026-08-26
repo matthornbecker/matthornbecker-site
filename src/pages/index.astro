@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RotatingBackground from '../components/RotatingBackground.astro';
 import InstagramCarousel from '../components/InstagramCarousel.astro';
+import Moments from '../components/Moments.astro';
 import { PERSON, SITE_DESCRIPTION } from '../consts';
 import heroPhotosData from '../data/hero.json';
 import photosData from '../data/photos.json';
@@ -13,6 +14,9 @@ const recentPhotos = (photosData as HeroPhoto[]).slice(0, 4);
 
 type InstagramPhoto = { id: string; src: string; alt: string; url: string; date: string; isVideo?: boolean };
 const instagramPhotos = instagramPhotosData as InstagramPhoto[];
+
+type MomentPhoto = { slug: string; src: string; alt: string; width: number; height: number; caption: string | null; date: string; featured: boolean };
+const momentPhotos = (photosData as MomentPhoto[]).filter((p) => p.featured && p.caption).slice(0, 6);
 ---
 
 <BaseLayout title="Matt Hornbecker" description={SITE_DESCRIPTION}>
@@ -58,12 +62,20 @@ const instagramPhotos = instagramPhotosData as InstagramPhoto[];
 			</section>
 		)
 	}
+
+	{
+		momentPhotos.length > 0 && (
+			<section class="container home-section">
+				<Moments photos={momentPhotos} />
+			</section>
+		)
+	}
 </BaseLayout>
 
 <style>
 	.hero {
 		position: relative;
-		min-height: 90vh;
+		min-height: 60vh;
 		display: flex;
 		align-items: flex-end;
 		color: #fff;

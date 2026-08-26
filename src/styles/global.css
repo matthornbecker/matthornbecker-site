@@ -2,16 +2,18 @@
    Editorial/lifestyle base styles: generous whitespace, full-bleed imagery,
    a quiet serif/sans pairing. Design reference: fishpondusa.com's layout
    rhythm (not its e-commerce UI) + lenasteinkuehler.com's ambient rotating
-   background.
+   background. Color palette ("Alpenglow"): warm cream + a burnt-copper
+   accent, evoking sunset light on the peaks — fitting an outdoor/fly
+   fishing/Canadian Rockies theme.
    ------------------------------------------------------------------------ */
 
 :root {
-	--color-bg: #faf8f5;
+	--color-bg: #faf7f2;
 	--color-bg-elevated: #ffffff;
-	--color-text: #1a1a18;
-	--color-text-muted: #5c5952;
-	--color-line: #e4e0d8;
-	--color-accent: #8a7a5c;
+	--color-text: #211d18;
+	--color-text-muted: #6b6053;
+	--color-line: #e6ddd0;
+	--color-accent: #b5652f;
 
 	--font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
 	--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

@@ -27,6 +27,8 @@ Alt text defaults to a cleaned-up version of the filename (`grand-canyon-sunset-
 
 `/public/hero` works the same way and is optional: if it has images, the homepage's rotating background uses those; if it's empty, the homepage falls back to your `featured: true` photos from `/public/photos` (or, failing that, the newest ones).
 
+Photos marked `featured: true` **with a `caption` set** also populate the homepage's staggered image/blurb section below the Instagram feed (up to 6, alternating sides, `Moments.astro`) — the caption is used as the blurb. A featured photo with no caption is skipped from that section (but still counts for the hero fallback above).
+
 ## Adding work / case studies
 
 Add a Markdown file to `src/content/work/`, e.g. `src/content/work/my-project.md`:
