@@ -1,0 +1,11 @@
+{
+  "_comment": "Optional per-photo overrides, keyed by exact filename. See README.md at the project root for the full photo workflow. Example:",
+  "_example": {
+    "grand-canyon-sunset-02.jpg": {
+      "alt": "Sun setting over the Grand Canyon's south rim, orange light on layered rock.",
+      "caption": "South rim, October 2025.",
+      "tags": ["landscape", "arizona"],
+      "featured": true
+    }
+  }
+}

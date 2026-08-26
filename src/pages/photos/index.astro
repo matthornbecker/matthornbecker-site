@@ -1,53 +1,103 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PhotoGrid from '../../components/PhotoGrid.astro';
 import photosData from '../../data/photos.json';
 
-type Photo = {
-	slug: string;
-	src: string;
-	alt: string;
-	width: number;
-	height: number;
-	caption: string | null;
-	tags: string[];
-};
-
+type Photo = { slug: string; src: string; alt: string; category: 'digital' | 'film' | null };
 const photos = photosData as Photo[];
-const description = 'A running photo gallery, generated automatically from whatever is newest.';
+
+const panels = [
+	{ key: 'film', label: 'Film', href: '/photos/film', cover: photos.find((p) => p.category === 'film') },
+	{ key: 'digital', label: 'Digital', href: '/photos/digital', cover: photos.find((p) => p.category === 'digital') },
+];
+
+const description = 'Photos, split into digital and film — pick a side to browse.';
 ---
 
 <BaseLayout title="Photos" description={description}>
-	<header class="container photos-header">
-		<h1>Photos</h1>
-		<p>{photos.length} photo{photos.length === 1 ? '' : 's'}, newest first.</p>
-	</header>
-
-	<section class="container">
+	<h1 class="visually-hidden">Photos</h1>
+	<div class="photos-split full-bleed">
 		{
-			photos.length > 0 ? (
-				<PhotoGrid photos={photos} />
-			) : (
-				<p class="photos-empty">
-					No photos yet. Drop image files into <code>/public/photos</code> and they'll show up here on the
-					next build.
-				</p>
-			)
+			panels.map((panel) => (
+				<a class="photos-split__panel" href={panel.href}>
+					{panel.cover ? (
+						<img src={panel.cover.src} alt="" loading="eager" decoding="async" />
+					) : (
+						<span class="photos-split__placeholder" />
+					)}
+					<span class="photos-split__scrim" />
+					<span class="photos-split__label">{panel.label}</span>
+				</a>
+			))
 		}
-	</section>
+	</div>
 </BaseLayout>
 
 <style>
-	.photos-header {
-		padding-block: var(--space-lg) var(--space-md);
+	.photos-split {
+		display: flex;
+		min-height: 80vh;
 	}
 
-	.photos-header p {
-		color: var(--color-text-muted);
+	.photos-split__panel {
+		position: relative;
+		flex: 1;
+		overflow: hidden;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding-bottom: var(--space-xl);
+		text-decoration: none;
+		color: #fff;
 	}
 
-	.photos-empty {
-		color: var(--color-text-muted);
-		padding-block: var(--space-lg);
+	.photos-split__panel img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.5s ease;
+	}
+
+	.photos-split__placeholder {
+		position: absolute;
+		inset: 0;
+		background: var(--color-line);
+	}
+
+	.photos-split__scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.45) 100%);
+		transition: background-color 0.3s ease;
+	}
+
+	.photos-split__label {
+		position: relative;
+		z-index: 1;
+		font-family: var(--font-serif);
+		font-size: clamp(2rem, 5vw, 3.5rem);
+		letter-spacing: -0.01em;
+	}
+
+	.photos-split__panel:hover img,
+	.photos-split__panel:focus-visible img {
+		transform: scale(1.04);
+	}
+
+	.photos-split__panel:hover .photos-split__scrim,
+	.photos-split__panel:focus-visible .photos-split__scrim {
+		background: rgba(0, 0, 0, 0.55);
+	}
+
+	@media (max-width: 46rem) {
+		.photos-split {
+			flex-direction: column;
+			min-height: auto;
+		}
+
+		.photos-split__panel {
+			min-height: 50vh;
+		}
 	}
 </style>

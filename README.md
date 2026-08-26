@@ -21,11 +21,11 @@ npm run dev
 
 ## Adding photos
 
-Drop image files (`.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`) into `/public/photos` — directly through GitHub's web UI works fine. That's it; the next build (triggered automatically by Cloudflare Pages on push to `main`) regenerates the [Photos](/photos) page.
+The `/photos` page is a split landing (Digital / Film) linking to two separate galleries. Drop image files (`.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`) into `/public/photos/digital` or `/public/photos/film` depending on which gallery they belong in — directly through GitHub's web UI works fine. That's it; the next build (triggered automatically by Cloudflare Pages on push to `main`) regenerates both gallery pages and the split landing's cover photos.
 
-Alt text defaults to a cleaned-up version of the filename (`grand-canyon-sunset-02.jpg` → "Grand canyon sunset"). For real captions, tags, or better alt text, add an entry to `public/photos/metadata.json` keyed by filename — see the example already in that file.
+Alt text defaults to a cleaned-up version of the filename (`grand-canyon-sunset-02.jpg` → "Grand canyon sunset"). For real captions, tags, or better alt text, add an entry to that folder's `metadata.json` (`public/photos/digital/metadata.json` or `public/photos/film/metadata.json`) keyed by filename — see the example already in each file.
 
-`/public/hero` works the same way and is optional: if it has images, the homepage's rotating background uses those; if it's empty, the homepage falls back to your `featured: true` photos from `/public/photos` (or, failing that, the newest ones).
+`/public/hero` works the same way and is optional: if it has images, the homepage's rotating background uses those; if it's empty, the homepage falls back to your `featured: true` photos across both digital and film (or, failing that, the newest ones).
 
 Photos marked `featured: true` **with a `caption` set** also populate the homepage's staggered image/blurb section below the Instagram feed (up to 6, alternating sides, `Moments.astro`) — the caption is used as the blurb. A featured photo with no caption is skipped from that section (but still counts for the hero fallback above).
 
@@ -100,7 +100,7 @@ The homepage's "On Instagram" section is generated at build time by `scripts/gen
 - **About page content**: `src/pages/about.astro` has `[TODO: ...]` placeholders for the bio, role/title, city, and the direct "who is this and what do they do" opening line.
 - **Headshot**: the About page shows a photo at `/public/headshot.jpg` (left column, next to the bio) — add that file (recommended: a 4:5 portrait crop, at least 600×750).
 - **Default social share image**: `src/components/SeoHead.astro` falls back to `/og-default.jpg` when a page doesn't set its own `image`. Add that file to `/public` (recommended: 1200×630).
-- **Photos & hero images**: both `/public/photos` and `/public/hero` are currently empty aside from their `metadata.json` placeholders.
+- **Photos & hero images**: `/public/photos/digital`, `/public/photos/film`, and `/public/hero` are all currently empty aside from their `metadata.json` placeholders.
 
 ## Deployment (Cloudflare Pages)
 

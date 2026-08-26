@@ -2,23 +2,29 @@
 /**
  * Build-time photo gallery generator.
  *
- * Scans /public/photos (and the smaller /public/hero folder used for the
- * homepage's rotating background) and writes plain JSON data files that the
- * Astro pages import at build time. This is a one-shot script — it runs once
- * per `npm run dev` / `npm run build` (see the pre* hooks in package.json),
- * NOT a long-running watcher. Adding a photo via GitHub's web UI triggers a
- * fresh Cloudflare Pages build, which reruns this script and regenerates the
- * gallery automatically.
+ * Scans /public/photos/digital and /public/photos/film (plus the smaller
+ * /public/hero folder used for the homepage's rotating background) and
+ * writes plain JSON data files that the Astro pages import at build time.
+ * This is a one-shot script — it runs once per `npm run dev` / `npm run
+ * build` (see the pre* hooks in package.json), NOT a long-running watcher.
+ * Adding a photo via GitHub's web UI triggers a fresh Cloudflare build,
+ * which reruns this script and regenerates the gallery automatically.
  */
 import { readdir, readFile, mkdir, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PHOTOS_DIR = path.join(ROOT, 'public', 'photos');
 const HERO_DIR = path.join(ROOT, 'public', 'hero');
 const DATA_DIR = path.join(ROOT, 'src', 'data');
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
+
+/** Photo categories — each is its own folder under /public/photos, and its
+ * own gallery page at /photos/<category>. */
+const CATEGORIES = {
+	digital: path.join(ROOT, 'public', 'photos', 'digital'),
+	film: path.join(ROOT, 'public', 'photos', 'film'),
+};
 
 /** Turn "grand-canyon_sunset-02.jpg" into "Grand canyon sunset". */
 function altFromFilename(filename) {
@@ -65,7 +71,7 @@ async function listImageFiles(dir) {
 	}
 }
 
-async function buildPhotoRecord(dir, urlBase, filename, overrides) {
+async function buildPhotoRecord(dir, urlBase, filename, overrides, category = null) {
 	const filePath = path.join(dir, filename);
 	const [meta, fileStat] = await Promise.all([sharp(filePath).metadata(), stat(filePath)]);
 	const override = overrides[filename] ?? {};
@@ -81,29 +87,30 @@ async function buildPhotoRecord(dir, urlBase, filename, overrides) {
 		tags: override.tags ?? [],
 		featured: override.featured === true,
 		date: override.date ?? fileStat.mtime.toISOString(),
+		category,
 	};
 }
 
+async function buildCategory(category, dir) {
+	await mkdir(dir, { recursive: true });
+	const overrides = await readMetadataOverrides(dir);
+	const files = await listImageFiles(dir);
+	return Promise.all(files.map((filename) => buildPhotoRecord(dir, `/photos/${category}`, filename, overrides, category)));
+}
+
 async function main() {
-	await mkdir(PHOTOS_DIR, { recursive: true });
 	await mkdir(HERO_DIR, { recursive: true });
 	await mkdir(DATA_DIR, { recursive: true });
 
-	const [photoOverrides, heroOverrides] = await Promise.all([
-		readMetadataOverrides(PHOTOS_DIR),
-		readMetadataOverrides(HERO_DIR),
-	]);
-
-	const photoFiles = await listImageFiles(PHOTOS_DIR);
-	const photos = await Promise.all(
-		photoFiles.map((filename) => buildPhotoRecord(PHOTOS_DIR, '/photos', filename, photoOverrides))
+	const categoryResults = await Promise.all(
+		Object.entries(CATEGORIES).map(([category, dir]) => buildCategory(category, dir))
 	);
+	const photos = categoryResults.flat();
 	photos.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
+	const heroOverrides = await readMetadataOverrides(HERO_DIR);
 	const heroFiles = await listImageFiles(HERO_DIR);
-	let hero = await Promise.all(
-		heroFiles.map((filename) => buildPhotoRecord(HERO_DIR, '/hero', filename, heroOverrides))
-	);
+	let hero = await Promise.all(heroFiles.map((filename) => buildPhotoRecord(HERO_DIR, '/hero', filename, heroOverrides)));
 
 	// No dedicated /public/hero images? Fall back to featured (or newest) gallery photos
 	// so the homepage still has something to rotate through.
@@ -115,9 +122,10 @@ async function main() {
 	await writeFile(path.join(DATA_DIR, 'photos.json'), JSON.stringify(photos, null, 2) + '\n');
 	await writeFile(path.join(DATA_DIR, 'hero.json'), JSON.stringify(hero, null, 2) + '\n');
 
-	console.log(
-		`[generate-photos] Wrote ${photos.length} gallery photo(s) and ${hero.length} hero photo(s).`
-	);
+	const counts = Object.keys(CATEGORIES)
+		.map((category) => `${photos.filter((p) => p.category === category).length} ${category}`)
+		.join(', ');
+	console.log(`[generate-photos] Wrote ${photos.length} gallery photo(s) (${counts}) and ${hero.length} hero photo(s).`);
 }
 
 main().catch((err) => {
