@@ -22,7 +22,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA_DIR = path.join(ROOT, 'src', 'data');
 const OUT_FILE = path.join(DATA_DIR, 'instagram.json');
 
-const MEDIA_FIELDS = 'id,caption,media_type,media_url,permalink,timestamp';
+const MEDIA_FIELDS = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp';
 const FETCH_LIMIT = 24;
 const ALT_TEXT_MAX_LENGTH = 150;
 
@@ -85,14 +85,16 @@ async function main() {
 	}
 
 	const photos = media
-		.filter((item) => item.media_type === 'IMAGE' || item.media_type === 'CAROUSEL_ALBUM')
+		.filter((item) => item.media_type === 'IMAGE' || item.media_type === 'CAROUSEL_ALBUM' || item.media_type === 'VIDEO')
 		.map((item) => ({
 			id: item.id,
-			src: item.media_url,
+			// Videos/Reels have no static media_url — use their thumbnail instead.
+			src: item.media_type === 'VIDEO' ? item.thumbnail_url : item.media_url,
 			alt: altFromCaption(item.caption),
 			url: item.permalink,
 			caption: item.caption ?? null,
 			date: item.timestamp,
+			isVideo: item.media_type === 'VIDEO',
 		}));
 
 	await writeFile(OUT_FILE, JSON.stringify(photos, null, 2) + '\n');

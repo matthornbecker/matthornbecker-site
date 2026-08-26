@@ -1,0 +1,211 @@
+---
+// Card carousel for the Instagram feed — skinny rounded-corner cards with
+// each post's date underneath, three visible at a time. Manually navigable
+// (arrows), unlike the ambient rotating hero background.
+interface Photo {
+	id: string;
+	src: string;
+	alt: string;
+	url: string;
+	date: string;
+	isVideo?: boolean;
+}
+
+interface Props {
+	photos: Photo[];
+}
+
+const { photos } = Astro.props;
+
+function formatDate(iso: string) {
+	return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+---
+
+<div class="instagram-carousel">
+	<button class="instagram-carousel__arrow instagram-carousel__arrow--prev" type="button" aria-label="Previous">
+		<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+			<path d="M15 5l-7 7 7 7" />
+		</svg>
+	</button>
+
+	<ul class="instagram-carousel__track">
+		{
+			photos.map((photo) => (
+				<li class="instagram-carousel__slide">
+					<a class="instagram-carousel__card" href={photo.url} target="_blank" rel="noopener noreferrer">
+						<span class="instagram-carousel__image-wrap">
+							<img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+							{photo.isVideo && (
+								<svg class="instagram-carousel__play" aria-hidden="true" viewBox="0 0 24 24" fill="white">
+									<path d="M8 5v14l11-7z" />
+								</svg>
+							)}
+							<span class="instagram-carousel__scrim">
+								<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+									<rect x="3" y="3" width="18" height="18" rx="5" />
+									<circle cx="12" cy="12" r="4.5" />
+									<circle cx="17.25" cy="6.75" r="1" fill="white" stroke="none" />
+								</svg>
+							</span>
+						</span>
+						<time class="instagram-carousel__date" datetime={photo.date}>{formatDate(photo.date)}</time>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+
+	<button class="instagram-carousel__arrow instagram-carousel__arrow--next" type="button" aria-label="Next">
+		<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+			<path d="M9 5l7 7-7 7" />
+		</svg>
+	</button>
+</div>
+
+<style>
+	.instagram-carousel {
+		display: flex;
+		align-items: center;
+		gap: var(--space-sm);
+	}
+
+	.instagram-carousel__track {
+		display: flex;
+		gap: var(--space-md);
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		list-style: none;
+		margin: 0;
+		padding: 0.25rem 0;
+		scrollbar-width: none;
+	}
+
+	.instagram-carousel__track::-webkit-scrollbar {
+		display: none;
+	}
+
+	.instagram-carousel__slide {
+		flex: 0 0 calc((100% - 2 * var(--space-md)) / 3);
+		scroll-snap-align: start;
+		min-width: 12rem;
+	}
+
+	.instagram-carousel__card {
+		display: block;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.instagram-carousel__image-wrap {
+		position: relative;
+		display: block;
+		aspect-ratio: 3 / 4;
+		overflow: hidden;
+		border-radius: 1rem;
+		background: var(--color-line);
+	}
+
+	.instagram-carousel__image-wrap img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.instagram-carousel__scrim {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(10, 10, 10, 0.45);
+		opacity: 0;
+		transition: opacity 0.25s ease;
+	}
+
+	.instagram-carousel__scrim svg {
+		width: 2rem;
+		height: 2rem;
+	}
+
+	.instagram-carousel__card:hover .instagram-carousel__scrim,
+	.instagram-carousel__card:focus-visible .instagram-carousel__scrim {
+		opacity: 1;
+	}
+
+	.instagram-carousel__play {
+		position: absolute;
+		top: 0.75em;
+		right: 0.75em;
+		width: 1.5em;
+		height: 1.5em;
+		filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+	}
+
+	.instagram-carousel__date {
+		display: block;
+		margin-top: var(--space-sm);
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.instagram-carousel__arrow {
+		flex: 0 0 auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 50%;
+		border: 1px solid var(--color-line);
+		background: var(--color-bg-elevated);
+		color: var(--color-text);
+		cursor: pointer;
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.instagram-carousel__arrow svg {
+		width: 1.2em;
+		height: 1.2em;
+	}
+
+	.instagram-carousel__arrow:hover,
+	.instagram-carousel__arrow:focus-visible {
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+
+	@media (max-width: 46rem) {
+		.instagram-carousel__slide {
+			flex-basis: 70%;
+		}
+	}
+</style>
+
+<script>
+	function initInstagramCarousels() {
+		document.querySelectorAll<HTMLElement>('.instagram-carousel').forEach((carousel) => {
+			const track = carousel.querySelector<HTMLElement>('.instagram-carousel__track');
+			const prev = carousel.querySelector<HTMLButtonElement>('.instagram-carousel__arrow--prev');
+			const next = carousel.querySelector<HTMLButtonElement>('.instagram-carousel__arrow--next');
+			const slide = carousel.querySelector<HTMLElement>('.instagram-carousel__slide');
+			if (!track || !prev || !next || !slide) return;
+
+			const scrollByOneSlide = (direction: 1 | -1) => {
+				const gap = parseFloat(getComputedStyle(track).columnGap || '0');
+				track.scrollBy({ left: direction * (slide.offsetWidth + gap), behavior: 'smooth' });
+			};
+
+			prev.addEventListener('click', () => scrollByOneSlide(-1));
+			next.addEventListener('click', () => scrollByOneSlide(1));
+		});
+	}
+
+	initInstagramCarousels();
+	document.addEventListener('astro:page-load', initInstagramCarousels);
+</script>

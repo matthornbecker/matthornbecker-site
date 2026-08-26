@@ -63,20 +63,11 @@ The homepage's "On Instagram" section is generated at build time by `scripts/gen
 **One-time setup:**
 
 1. Your Instagram account needs to be a Creator or Business account (Settings → Account type).
-2. Create a free app at [developers.facebook.com](https://developers.facebook.com/apps), add the **Instagram API setup with Instagram Login** product, and follow Meta's flow to authorize it against your account. This gets you a short-lived access token.
-3. Exchange it for a long-lived token (valid 60 days):
-   ```bash
-   curl -i -X GET "https://graph.instagram.com/access_token?grant_type=ig_exchange_token&client_secret=<APP_SECRET>&access_token=<SHORT_LIVED_TOKEN>"
-   ```
-4. Put the resulting token in a local `.env` file (copy `.env.example`) for `npm run dev`/`npm run build` locally, and as an `INSTAGRAM_ACCESS_TOKEN` environment variable in your Cloudflare Pages project settings for production builds. Neither file nor value should ever be committed to git.
+2. Create a free app at [developers.facebook.com](https://developers.facebook.com/apps), add the **Instagram API setup with Instagram Login** product, and connect your Instagram account under **1. Generate access tokens**. Before generating a token, make sure the account has actually accepted the tester invite: on Instagram itself, go to **Settings → Apps and websites → Tester invites** and accept it — the app won't show up as "Active" under **Apps and websites** until you do this, and tokens generated before accepting will fail with an "Invalid Access Token" error.
+3. Click **Generate token** next to your account. The token this produces is already usable directly — it does **not** need the `ig_exchange_token` long-lived exchange step (that call reliably fails against dashboard-generated tokens with a "Session key invalid" error; don't spend time on it, just use the token as-is).
+4. Put the token in a local `.env` file (copy `.env.example`) for `npm run dev`/`npm run build` locally, and as an `INSTAGRAM_ACCESS_TOKEN` environment variable in your Cloudflare project settings for production builds. Neither file nor value should ever be committed to git.
 
-**Refreshing the token (roughly every 60 days):** the long-lived token can be refreshed any time before it expires, extending it another 60 days:
-
-```bash
-curl -i -X GET "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=<CURRENT_TOKEN>"
-```
-
-Update the `INSTAGRAM_ACCESS_TOKEN` value in Cloudflare Pages (and your local `.env`, if you want dev builds to keep working) with the new token from the response, then trigger a rebuild. This is a manual step by design — a missed refresh just means the Instagram section quietly stops updating until you refresh it, it won't break the site. Worth setting a recurring calendar reminder.
+**Refreshing:** this token's exact lifespan isn't documented by Meta's dashboard flow, so treat it like a long-lived token that just needs occasional renewal — if the homepage's Instagram section ever goes quiet, generate a fresh token from the same dashboard page (**API setup with Instagram login → Generate token**) and update the `INSTAGRAM_ACCESS_TOKEN` value in both your local `.env` and your Cloudflare project settings, then trigger a rebuild. This is a manual step by design — a missed refresh just means the Instagram section quietly stops updating, it won't break the site. Worth setting a recurring calendar reminder (try every 60 days as a starting point).
 
 ## Before launch — outstanding TODOs
 

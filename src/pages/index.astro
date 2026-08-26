@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RotatingBackground from '../components/RotatingBackground.astro';
-import InstagramGrid from '../components/InstagramGrid.astro';
+import InstagramCarousel from '../components/InstagramCarousel.astro';
 import { PERSON, SITE_DESCRIPTION } from '../consts';
 import heroPhotosData from '../data/hero.json';
 import photosData from '../data/photos.json';
@@ -11,7 +11,7 @@ type HeroPhoto = { src: string; alt: string; width: number; height: number };
 const heroPhotos = heroPhotosData as HeroPhoto[];
 const recentPhotos = (photosData as HeroPhoto[]).slice(0, 4);
 
-type InstagramPhoto = { id: string; src: string; alt: string; url: string };
+type InstagramPhoto = { id: string; src: string; alt: string; url: string; date: string; isVideo?: boolean };
 const instagramPhotos = instagramPhotosData as InstagramPhoto[];
 ---
 
@@ -51,11 +51,10 @@ const instagramPhotos = instagramPhotosData as InstagramPhoto[];
 	{
 		instagramPhotos.length > 0 && (
 			<section class="container home-section">
-				<div class="home-section__header">
-					<h2>On Instagram</h2>
+				<div class="instagram-section__link">
 					<a href={PERSON.instagramUrl} target="_blank" rel="noopener noreferrer">View profile &rarr;</a>
 				</div>
-				<InstagramGrid photos={instagramPhotos} />
+				<InstagramCarousel photos={instagramPhotos} />
 			</section>
 		)
 	}
@@ -133,6 +132,16 @@ const instagramPhotos = instagramPhotosData as InstagramPhoto[];
 	}
 
 	.home-section__header a {
+		font-size: 0.9375rem;
+		text-decoration: none;
+	}
+
+	.instagram-section__link {
+		text-align: right;
+		margin-bottom: var(--space-md);
+	}
+
+	.instagram-section__link a {
 		font-size: 0.9375rem;
 		text-decoration: none;
 	}
