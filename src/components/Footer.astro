@@ -7,7 +7,36 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
 	<div class="container site-footer__inner">
 		<p>&copy; {year} {SITE_TITLE}</p>
-		<a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+		<ul class="site-footer__links">
+			<li>
+				<a class="site-footer__tile" href={`mailto:${PERSON.email}`} aria-label="Email">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+						<rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+						<path d="M3.5 6.5l8.5 6 8.5-6" />
+					</svg>
+				</a>
+			</li>
+			<li>
+				<a class="site-footer__tile" href={PERSON.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+						<rect x="3" y="3" width="18" height="18" rx="5" />
+						<circle cx="12" cy="12" r="4.5" />
+						<circle cx="17.25" cy="6.75" r="1" fill="currentColor" stroke="none" />
+					</svg>
+				</a>
+			</li>
+			<li>
+				<a class="site-footer__tile" href={PERSON.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+						<rect x="3" y="3" width="18" height="18" rx="2" />
+						<line x1="7.5" y1="10.5" x2="7.5" y2="16.5" />
+						<circle cx="7.5" cy="7.2" r="0.1" stroke-width="2" stroke-linecap="round" />
+						<path d="M11.5 16.5v-3.5a2 2 0 0 1 4 0v3.5" />
+						<line x1="11.5" y1="10.5" x2="11.5" y2="16.5" />
+					</svg>
+				</a>
+			</li>
+		</ul>
 	</div>
 </footer>
 
@@ -23,6 +52,7 @@ const year = new Date().getFullYear();
 	.site-footer__inner {
 		display: flex;
 		justify-content: space-between;
+		align-items: center;
 		flex-wrap: wrap;
 		gap: var(--space-sm);
 	}
@@ -31,7 +61,33 @@ const year = new Date().getFullYear();
 		margin: 0;
 	}
 
-	.site-footer a {
-		text-decoration-color: var(--color-line);
+	.site-footer__links {
+		display: flex;
+		gap: var(--space-sm);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.site-footer__tile {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		color: var(--color-text);
+		background: transparent;
+		border: none;
+		transition: color 0.2s ease;
+	}
+
+	.site-footer__tile svg {
+		width: 1.2em;
+		height: 1.2em;
+	}
+
+	.site-footer__tile:hover,
+	.site-footer__tile:focus-visible {
+		color: var(--color-accent);
 	}
 </style>

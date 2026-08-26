@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WorkCard from '../../../components/WorkCard.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+	const entries = await getCollection('work', ({ data }) => !data.draft);
+	const tags = [...new Set(entries.flatMap((entry) => entry.data.tags))];
+	return tags.map((tag) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params;
+
+const entries = (await getCollection('work', ({ data }) => !data.draft && data.tags.includes(tag!))).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const description = `Projects tagged "${tag}".`;
+---
+
+<BaseLayout title={`Work: ${tag}`} description={description}>
+	<header class="container work-tag-header">
+		<p class="eyebrow"><a href="/work">Work</a></p>
+		<h1>{tag}</h1>
+		<p>{entries.length} project{entries.length === 1 ? '' : 's'}.</p>
+	</header>
+
+	<section class="container">
+		<div class="work-grid">
+			{
+				entries.map((entry) => (
+					<WorkCard
+						slug={entry.id}
+						title={entry.data.title}
+						description={entry.data.description}
+						coverImage={entry.data.coverImage}
+						coverImageAlt={entry.data.coverImageAlt}
+						tags={entry.data.tags}
+					/>
+				))
+			}
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.work-tag-header {
+		padding-block: var(--space-lg) var(--space-md);
+	}
+
+	.work-tag-header p {
+		color: var(--color-text-muted);
+	}
+
+	.work-tag-header .eyebrow a {
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.work-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: var(--space-lg) var(--space-md);
+		padding-block: var(--space-md) var(--space-xl);
+	}
+</style>

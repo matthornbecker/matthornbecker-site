@@ -14,18 +14,18 @@ export const PERSON = {
 	// TODO: add a real /resume.pdf to /public before launch.
 	resumeUrl: '/resume.pdf',
 	sameAs: [
-		// TODO: add links to LinkedIn, GitHub, Instagram, etc.
-		// 'https://www.linkedin.com/in/your-handle',
+		'https://www.instagram.com/hi_iamhornbeck/',
+		'https://www.linkedin.com/in/matt-hornbecker-99120bb5',
+		// TODO: add more links if wanted — GitHub, etc.
 		// 'https://github.com/your-handle',
 	],
-	// TODO: replace with your real Instagram handle — used for the homepage
-	// "On Instagram" section header link.
-	instagramUrl: 'https://www.instagram.com/your-handle',
+	instagramUrl: 'https://www.instagram.com/hi_iamhornbeck/',
+	linkedinUrl: 'https://www.linkedin.com/in/matt-hornbecker-99120bb5',
 };
 
 export const NAV_LINKS = [
 	{ href: '/', label: 'Home' },
 	{ href: '/about', label: 'About' },
 	{ href: '/photos', label: 'Photos' },
-	{ href: '/journal', label: 'Journal' },
+	{ href: '/work', label: 'Work' },
 ];

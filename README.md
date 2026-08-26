@@ -5,7 +5,7 @@ Matt Hornbecker's personal site — built with [Astro](https://astro.build), sta
 ## Stack
 
 - **Astro** (static output, no server runtime needed)
-- **Content Collections** for the journal (Markdown files, type-checked frontmatter)
+- **Content Collections** for Work / case studies (Markdown files, type-checked frontmatter)
 - A small **build-time script** (`scripts/generate-photos.mjs`) that scans `/public/photos` and `/public/hero` and generates the data the Photos page and homepage background read from
 - **@astrojs/sitemap** for `sitemap-index.xml`; `robots.txt` is a tiny endpoint that points at it
 - No client-side framework, no CSS framework — plain CSS with custom properties (`src/styles/global.css`)
@@ -27,27 +27,34 @@ Alt text defaults to a cleaned-up version of the filename (`grand-canyon-sunset-
 
 `/public/hero` works the same way and is optional: if it has images, the homepage's rotating background uses those; if it's empty, the homepage falls back to your `featured: true` photos from `/public/photos` (or, failing that, the newest ones).
 
-## Adding journal / life-update posts
+## Adding work / case studies
 
-Add a Markdown file to `src/content/journal/`, e.g. `src/content/journal/my-new-post.md`:
+Add a Markdown file to `src/content/work/`, e.g. `src/content/work/my-project.md`:
 
 ```markdown
 ---
-title: "Post title"
-description: "One sentence for the listing page and SEO meta description."
-pubDate: 2026-09-01
-tags: ["life"]
+title: "Project title"
+description: "One or two sentences for the project card and SEO meta description."
+date: 2026-09-01
+tags: ["Astro", "TypeScript"]
+coverImage: "/work/my-project/cover.jpg"
+coverImageAlt: "Descriptive alt text for the cover image."
+links:
+  - label: "Live site"
+    url: "https://example.com"
+  - label: "GitHub"
+    url: "https://github.com/you/my-project"
 draft: false
 ---
 
-Body content here.
+The full case-study write-up goes here.
 ```
 
-- `draft: true` keeps a post out of the listing, individual page, and tag pages without deleting it.
-- Optional frontmatter: `updatedDate`, `heroImage` (a path under `/public`, e.g. `/photos/some-photo.jpg`), `heroImageAlt`.
-- Tag pages are generated automatically at `/journal/tag/<tag>` for every tag in use.
-
-Two sample posts ship with the scaffold (`hello-world.md`, `how-the-photo-gallery-works.md`) — delete or replace them.
+- `coverImage` / `coverImageAlt` are required — the `/work` grid is image-forward, so every project needs a cover photo. Add the image file anywhere under `/public` (e.g. `/public/work/my-project/cover.jpg`) and point `coverImage` at that path.
+- `draft: true` keeps a project out of the listing, individual page, and tag pages without deleting it.
+- `links` is optional and can hold any number of entries (live site, repo, case-study PDF, etc.) — they render as buttons on the project page.
+- `tags` are your tech/tools for that project; tag pages are generated automatically at `/work/tag/<tag>` for every tag in use.
+- `src/content/work/` starts empty — no sample project ships with the scaffold, since a real cover image is required for the layout to look right. `/work` shows a clean "no projects yet" message until you add one.
 
 ## Instagram feed setup
 

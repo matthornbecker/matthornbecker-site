@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { getCollection } from 'astro:content';
+
+const entries = (await getCollection('work', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const allTags = [...new Set(entries.flatMap((entry) => entry.data.tags))].sort();
+
+const description = 'Selected projects — what I built, the tools I used, and what shipped.';
+---
+
+<BaseLayout title="Work" description={description}>
+	<header class="container work-header">
+		<h1>Work</h1>
+		<p>{entries.length} project{entries.length === 1 ? '' : 's'}.</p>
+	</header>
+
+	{
+		allTags.length > 0 && (
+			<div class="container work-tags">
+				{allTags.map((tag) => (
+					<a class="work-tags__tag" href={`/work/tag/${tag}`}>
+						{tag}
+					</a>
+				))}
+			</div>
+		)
+	}
+
+	<section class="container">
+		{
+			entries.length > 0 ? (
+				<div class="work-grid">
+					{entries.map((entry) => (
+						<WorkCard
+							slug={entry.id}
+							title={entry.data.title}
+							description={entry.data.description}
+							coverImage={entry.data.coverImage}
+							coverImageAlt={entry.data.coverImageAlt}
+							tags={entry.data.tags}
+						/>
+					))}
+				</div>
+			) : (
+				<p class="work-empty">
+					No projects yet. Add a Markdown file to <code>src/content/work/</code>.
+				</p>
+			)
+		}
+	</section>
+</BaseLayout>
+
+<style>
+	.work-header {
+		padding-block: var(--space-lg) var(--space-md);
+	}
+
+	.work-header p {
+		color: var(--color-text-muted);
+	}
+
+	.work-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-xs) var(--space-sm);
+		margin-bottom: var(--space-lg);
+	}
+
+	.work-tags__tag {
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		text-decoration: none;
+		color: var(--color-text-muted);
+		border: 1px solid var(--color-line);
+		padding: 0.4em 0.9em;
+	}
+
+	.work-tags__tag:hover,
+	.work-tags__tag:focus-visible {
+		color: var(--color-text);
+		border-color: var(--color-text);
+	}
+
+	.work-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: var(--space-lg) var(--space-md);
+		padding-block: var(--space-md) var(--space-xl);
+	}
+
+	.work-empty {
+		color: var(--color-text-muted);
+		padding-block: var(--space-lg) var(--space-xl);
+	}
+</style>
