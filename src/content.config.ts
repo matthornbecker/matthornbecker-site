@@ -19,4 +19,27 @@ const work = defineCollection({
 	}),
 });
 
-export const collections = { work };
+const people = defineCollection({
+	loader: glob({ pattern: '**/*.md', base: './src/content/people' }),
+	schema: z.object({
+		name: z.string(),
+		// Who they are — shown in the lightbox alongside their photos.
+		description: z.string(),
+		// Path to an image in /public, e.g. "/people/some-name/cover.jpg" — shown on the /people grid.
+		coverImage: z.string(),
+		coverImageAlt: z.string(),
+		// The "through the years" set shown in the lightbox's carousel.
+		photos: z
+			.array(
+				z.object({
+					src: z.string(),
+					alt: z.string(),
+					year: z.string().optional(),
+				})
+			)
+			.default([]),
+		draft: z.boolean().default(false),
+	}),
+});
+
+export const collections = { work, people };

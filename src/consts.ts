@@ -28,4 +28,5 @@ export const NAV_LINKS = [
 	{ href: '/about', label: 'About' },
 	{ href: '/photos', label: 'Photos' },
 	{ href: '/work', label: 'Work' },
+	{ href: '/people', label: 'My People' },
 ];

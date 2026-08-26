@@ -1,0 +1,62 @@
+---
+interface Props {
+	slug: string;
+	name: string;
+	coverImage: string;
+	coverImageAlt: string;
+}
+
+const { slug, name, coverImage, coverImageAlt } = Astro.props;
+---
+
+<li class="person-card">
+	<button type="button" class="person-card__button" data-dialog-target={`person-${slug}`} aria-haspopup="dialog">
+		<img class="person-card__image" src={coverImage} alt={coverImageAlt} loading="lazy" decoding="async" />
+		<span class="person-card__name">{name}</span>
+	</button>
+</li>
+
+<style>
+	.person-card {
+		list-style: none;
+	}
+
+	.person-card__button {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.person-card__image {
+		width: 100%;
+		aspect-ratio: 3 / 4;
+		object-fit: cover;
+		border-radius: 0.75rem;
+		background: var(--color-line);
+		transition: opacity 0.2s ease;
+	}
+
+	.person-card__button:hover .person-card__image,
+	.person-card__button:focus-visible .person-card__image {
+		opacity: 0.85;
+	}
+
+	.person-card__name {
+		display: block;
+		margin-top: var(--space-sm);
+		font-family: var(--font-serif);
+		font-size: 1.0625rem;
+		transition: color 0.2s ease;
+	}
+
+	.person-card__button:hover .person-card__name,
+	.person-card__button:focus-visible .person-card__name {
+		color: var(--color-accent);
+	}
+</style>

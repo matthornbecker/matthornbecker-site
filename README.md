@@ -58,6 +58,29 @@ The full case-study write-up goes here.
 - `tags` are your tech/tools for that project; tag pages are generated automatically at `/work/tag/<tag>` for every tag in use.
 - `src/content/work/` starts empty — no sample project ships with the scaffold, since a real cover image is required for the layout to look right. `/work` shows a clean "no projects yet" message until you add one.
 
+## Adding people ("My People")
+
+Add a Markdown file to `src/content/people/`, e.g. `src/content/people/jane-doe.md`:
+
+```markdown
+---
+name: "Jane Doe"
+description: "One or two sentences on who this person is to you."
+coverImage: "/people/jane-doe/cover.jpg"
+coverImageAlt: "Descriptive alt text for the cover image."
+photos:
+  - src: "/people/jane-doe/2019.jpg"
+    alt: "Descriptive alt text."
+    year: "2019"
+  - src: "/people/jane-doe/2024.jpg"
+    alt: "Descriptive alt text."
+    year: "2024"
+draft: false
+---
+```
+
+There's no body content for this collection — everything lives in the frontmatter. `/people` shows each person as a grid tile (`coverImage`); clicking one opens a lightbox with their `description` and a prev/next carousel through their `photos`, each labeled with its `year`. `year` and `photos` are both optional — with no `photos`, the lightbox just shows `coverImage` alone. Image files go anywhere under `/public` (e.g. `/public/people/jane-doe/2024.jpg`). `draft: true` keeps someone off the grid without deleting their file. `src/content/people/` starts empty — `/people` shows a "no one added yet" message until you add someone.
+
 ## Instagram feed setup
 
 The homepage's "On Instagram" section is generated at build time by `scripts/generate-instagram.mjs`, which fetches your recent posts from Meta's Instagram API (Instagram Login) and writes `src/data/instagram.json`. Like the photo pipeline, this is a one-shot script wired into `predev`/`prebuild` — not a watcher. If no token is configured, or the API call fails, the script writes an empty feed and the section is simply omitted; it never fails the build.

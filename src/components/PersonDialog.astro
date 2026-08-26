@@ -1,0 +1,216 @@
+---
+// Native <dialog> lightbox: opened by a PersonCard button elsewhere on the
+// page (matched via data-dialog-target / id), showing a description plus a
+// one-at-a-time carousel of that person's photos over the years. All modal
+// and carousel behavior is wired up once, below, for every dialog on the
+// page.
+interface Photo {
+	src: string;
+	alt: string;
+	year?: string;
+}
+
+interface Props {
+	slug: string;
+	name: string;
+	description: string;
+	coverImage: string;
+	coverImageAlt: string;
+	photos: Photo[];
+}
+
+const { slug, name, description, coverImage, coverImageAlt, photos } = Astro.props;
+
+const slides = photos.length > 0 ? photos : [{ src: coverImage, alt: coverImageAlt, year: undefined }];
+---
+
+<dialog id={`person-${slug}`} class="person-dialog" aria-label={name}>
+	<button type="button" class="person-dialog__close" data-dialog-close aria-label="Close">
+		<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+			<path d="M6 6l12 12M18 6L6 18" />
+		</svg>
+	</button>
+
+	<div class="person-dialog__carousel" data-person-carousel data-photos={JSON.stringify(slides)}>
+		<img class="person-dialog__image" data-carousel-image src={slides[0].src} alt={slides[0].alt} />
+		{
+			slides.length > 1 && (
+				<>
+					<button type="button" class="person-dialog__nav person-dialog__nav--prev" data-carousel-prev aria-label="Previous photo">
+						<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+							<path d="M15 5l-7 7 7 7" />
+						</svg>
+					</button>
+					<button type="button" class="person-dialog__nav person-dialog__nav--next" data-carousel-next aria-label="Next photo">
+						<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+							<path d="M9 5l7 7-7 7" />
+						</svg>
+					</button>
+				</>
+			)
+		}
+		{slides[0].year && <span class="person-dialog__year" data-carousel-year>{slides[0].year}</span>}
+	</div>
+
+	<div class="person-dialog__text">
+		<h2>{name}</h2>
+		<p>{description}</p>
+	</div>
+</dialog>
+
+<style>
+	.person-dialog {
+		width: min(36rem, 90vw);
+		max-height: 85vh;
+		padding: 0;
+		border: none;
+		border-radius: 1rem;
+		background: var(--color-bg-elevated);
+		color: var(--color-text);
+		overflow: hidden;
+	}
+
+	.person-dialog::backdrop {
+		background: rgba(20, 16, 12, 0.55);
+	}
+
+	.person-dialog__close {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: none;
+		border-radius: 50%;
+		background: rgba(20, 16, 12, 0.45);
+		color: #fff;
+		cursor: pointer;
+	}
+
+	.person-dialog__close svg {
+		width: 1.1em;
+		height: 1.1em;
+	}
+
+	.person-dialog__carousel {
+		position: relative;
+		background: var(--color-text);
+	}
+
+	.person-dialog__image {
+		display: block;
+		width: 100%;
+		max-height: 55vh;
+		object-fit: contain;
+		background: var(--color-text);
+	}
+
+	.person-dialog__nav {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: none;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.85);
+		color: var(--color-text);
+		cursor: pointer;
+	}
+
+	.person-dialog__nav svg {
+		width: 1.2em;
+		height: 1.2em;
+	}
+
+	.person-dialog__nav--prev {
+		left: 0.75rem;
+	}
+
+	.person-dialog__nav--next {
+		right: 0.75rem;
+	}
+
+	.person-dialog__year {
+		position: absolute;
+		bottom: 0.75rem;
+		left: 0.75rem;
+		padding: 0.3em 0.75em;
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		background: rgba(20, 16, 12, 0.55);
+		color: #fff;
+	}
+
+	.person-dialog__text {
+		padding: var(--space-md);
+		max-height: 30vh;
+		overflow-y: auto;
+	}
+
+	.person-dialog__text h2 {
+		margin-bottom: 0.4em;
+	}
+
+	.person-dialog__text p {
+		color: var(--color-text-muted);
+		margin: 0;
+	}
+</style>
+
+<script>
+	function initPersonDialogs() {
+		document.querySelectorAll<HTMLButtonElement>('[data-dialog-target]').forEach((trigger) => {
+			const dialog = document.getElementById(trigger.dataset.dialogTarget ?? '') as HTMLDialogElement | null;
+			if (!dialog) return;
+			trigger.addEventListener('click', () => dialog.showModal());
+		});
+
+		document.querySelectorAll<HTMLDialogElement>('.person-dialog').forEach((dialog) => {
+			dialog.querySelector<HTMLButtonElement>('[data-dialog-close]')?.addEventListener('click', () => dialog.close());
+			dialog.addEventListener('click', (event) => {
+				if (event.target === dialog) dialog.close();
+			});
+
+			const carousel = dialog.querySelector<HTMLElement>('[data-person-carousel]');
+			const img = dialog.querySelector<HTMLImageElement>('[data-carousel-image]');
+			const yearEl = dialog.querySelector<HTMLElement>('[data-carousel-year]');
+			const prev = dialog.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+			const next = dialog.querySelector<HTMLButtonElement>('[data-carousel-next]');
+			if (!carousel || !img) return;
+
+			const photos: { src: string; alt: string; year?: string }[] = JSON.parse(carousel.dataset.photos ?? '[]');
+			let index = 0;
+
+			const render = () => {
+				img.src = photos[index].src;
+				img.alt = photos[index].alt;
+				if (yearEl) yearEl.textContent = photos[index].year ?? '';
+			};
+
+			prev?.addEventListener('click', () => {
+				index = (index - 1 + photos.length) % photos.length;
+				render();
+			});
+			next?.addEventListener('click', () => {
+				index = (index + 1) % photos.length;
+				render();
+			});
+
+			dialog.addEventListener('close', () => {
+				index = 0;
+				render();
+			});
+		});
+	}
+
+	initPersonDialogs();
+	document.addEventListener('astro:page-load', initPersonDialogs);
+</script>

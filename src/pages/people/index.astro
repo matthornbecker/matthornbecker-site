@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PersonCard from '../../components/PersonCard.astro';
+import PersonDialog from '../../components/PersonDialog.astro';
+import { getCollection } from 'astro:content';
+
+const entries = (await getCollection('people', ({ data }) => !data.draft)).sort((a, b) => a.data.name.localeCompare(b.data.name));
+
+const description = 'The people who show up throughout these stories — who they are, and photos with them over the years.';
+---
+
+<BaseLayout title="My People" description={description}>
+	<header class="container people-header">
+		<h1>My People</h1>
+		<p class="people-header__blurb">
+			[TODO: a sentence or two on why this section exists — e.g. who these people are to you and why they're worth
+			introducing to someone visiting this site.]
+		</p>
+		<p class="people-header__count">{entries.length} {entries.length === 1 ? 'person' : 'people'}.</p>
+	</header>
+
+	<section class="container">
+		{
+			entries.length > 0 ? (
+				<ul class="people-grid">
+					{entries.map((entry) => (
+						<PersonCard
+							slug={entry.id}
+							name={entry.data.name}
+							coverImage={entry.data.coverImage}
+							coverImageAlt={entry.data.coverImageAlt}
+						/>
+					))}
+				</ul>
+			) : (
+				<p class="people-empty">
+					No one added yet. Add a Markdown file to <code>src/content/people/</code>.
+				</p>
+			)
+		}
+	</section>
+
+	{
+		entries.map((entry) => (
+			<PersonDialog
+				slug={entry.id}
+				name={entry.data.name}
+				description={entry.data.description}
+				coverImage={entry.data.coverImage}
+				coverImageAlt={entry.data.coverImageAlt}
+				photos={entry.data.photos}
+			/>
+		))
+	}
+</BaseLayout>
+
+<style>
+	.people-header {
+		padding-block: var(--space-lg) var(--space-md);
+	}
+
+	.people-header__blurb {
+		max-width: 42ch;
+		font-size: 1.0625rem;
+		color: var(--color-text-muted);
+	}
+
+	.people-header__count {
+		color: var(--color-text-muted);
+	}
+
+	.people-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+		gap: var(--space-md);
+		list-style: none;
+		margin: 0;
+		padding-block: var(--space-md) var(--space-xl);
+	}
+
+	.people-empty {
+		color: var(--color-text-muted);
+		padding-block: var(--space-lg) var(--space-xl);
+	}
+</style>
