@@ -23,10 +23,11 @@ export const PERSON = {
 	linkedinUrl: 'https://www.linkedin.com/in/matt-hornbecker-99120bb5',
 };
 
-export const NAV_LINKS = [
+export const NAV_LINKS: { href: string; label: string; match?: string[] }[] = [
 	{ href: '/', label: 'Home' },
 	{ href: '/about', label: 'About' },
 	{ href: '/photos', label: 'Photos' },
-	{ href: '/work', label: 'Work' },
+	// Experience covers the landing page plus both resumes (life + /work).
+	{ href: '/experience', label: 'Experience', match: ['/experience', '/work'] },
 	{ href: '/people', label: 'My People' },
 ];

@@ -1,0 +1,211 @@
+---
+// Life resume: same shape as the work resume, for everything off the clock.
+// Edit the lists below. Entries whose text starts with "[" are placeholders.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Chapter {
+	title: string;
+	place: string;
+	dates: string;
+	bullets: string[];
+}
+
+const chapters: Chapter[] = [
+	{
+		title: '[Trip or chapter name]',
+		place: '[Place]',
+		dates: '[Month Year]',
+		bullets: ['[One line on what happened, what you learned, or what went sideways.]'],
+	},
+	{
+		title: '[Another trip or chapter]',
+		place: '[Place]',
+		dates: '[Month Year]',
+		bullets: ['[One line on what happened.]', '[Optional second line.]'],
+	},
+];
+
+const skills: string[] = ['[Skill off the clock]', '[Another one]', '[And another]'];
+
+const homes: { place: string; years: string }[] = [
+	{ place: 'Whitefish, MT', years: '[Years]' },
+	{ place: '[Somewhere else you’ve lived]', years: '[Years]' },
+];
+
+const proudOf: string[] = ['Eagle Scout (January 2013)', '[Something else you’re proud of]'];
+
+const description = 'Life resume — trips, places, and skills that don’t fit on a work resume.';
+---
+
+<BaseLayout title="Life Resume" description={description}>
+	<header class="container life-header">
+		<a class="life-header__back" href="/experience">&larr; Experience</a>
+		<h1>Life Resume</h1>
+		<p class="life-header__lede">[One or two sentences: the short version of who you are outside of work.]</p>
+	</header>
+
+	<div class="container life">
+		<h2>Chapters</h2>
+		<ol class="life__chapters">
+			{
+				chapters.map((chapter) => (
+					<li class="life__chapter">
+						<div class="life__chapter-header">
+							<p class="life__title">
+								{chapter.title} <span class="life__sep">—</span> {chapter.place}
+							</p>
+							<p class="life__dates">{chapter.dates}</p>
+						</div>
+						<ul class="life__bullets">
+							{chapter.bullets.map((bullet) => (
+								<li>{bullet}</li>
+							))}
+						</ul>
+					</li>
+				))
+			}
+		</ol>
+
+		<div class="life__grid">
+			<div>
+				<h2>Skills off the clock</h2>
+				<ul class="life__tags">
+					{skills.map((skill) => (
+						<li>{skill}</li>
+					))}
+				</ul>
+			</div>
+
+			<div>
+				<h2>Places I’ve called home</h2>
+				<ul class="life__list">
+					{homes.map((home) => (
+						<li>
+							<span>{home.place}</span>
+							<span class="life__dates">{home.years}</span>
+						</li>
+					))}
+				</ul>
+
+				<h2 class="life__heading--spaced">Proud of</h2>
+				<ul class="life__list">
+					{proudOf.map((item) => (
+						<li>{item}</li>
+					))}
+				</ul>
+			</div>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.life-header {
+		padding-block: var(--space-lg) var(--space-md);
+	}
+
+	.life-header__back {
+		display: inline-block;
+		margin-bottom: var(--space-sm);
+		font-size: 0.875rem;
+		text-decoration: none;
+		color: var(--color-text-muted);
+	}
+
+	.life-header__lede {
+		max-width: 46ch;
+		font-size: 1.125rem;
+		color: var(--color-text-muted);
+	}
+
+	.life {
+		padding-block: var(--space-lg);
+		border-top: 1px solid var(--color-line);
+	}
+
+	.life__chapters {
+		list-style: none;
+		margin: 0 0 var(--space-lg);
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-lg);
+	}
+
+	.life__chapter-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--space-sm);
+		flex-wrap: wrap;
+	}
+
+	.life__title {
+		font-family: var(--font-serif);
+		font-size: 1.125rem;
+		margin: 0;
+	}
+
+	.life__sep {
+		color: var(--color-text-muted);
+	}
+
+	.life__dates {
+		font-size: 0.8125rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+		white-space: nowrap;
+		margin: 0;
+	}
+
+	.life__bullets {
+		margin: 0.8em 0 0;
+		padding-left: 1.1em;
+	}
+
+	.life__bullets li + li {
+		margin-top: 0.4em;
+	}
+
+	.life__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		gap: var(--space-lg);
+		padding-top: var(--space-lg);
+		border-top: 1px solid var(--color-line);
+	}
+
+	.life__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.life__tags li {
+		padding: 0.35em 0.9em;
+		border: 1px solid var(--color-line);
+		border-radius: 999px;
+		font-size: 0.875rem;
+	}
+
+	.life__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.life__list li {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-sm);
+		padding-block: 0.6em;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.life__heading--spaced {
+		margin-top: var(--space-lg);
+	}
+</style>

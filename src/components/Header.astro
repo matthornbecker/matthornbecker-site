@@ -3,9 +3,9 @@ import { NAV_LINKS, SITE_TITLE } from '../consts';
 
 const currentPath = Astro.url.pathname;
 
-function isActive(href: string) {
+function isActive(href: string, match?: string[]) {
 	if (href === '/') return currentPath === '/';
-	return currentPath.startsWith(href);
+	return (match ?? [href]).some((prefix) => currentPath.startsWith(prefix));
 }
 ---
 
@@ -17,7 +17,7 @@ function isActive(href: string) {
 				{
 					NAV_LINKS.map((link) => (
 						<li>
-							<a class="site-header__link" href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+							<a class="site-header__link" href={link.href} aria-current={isActive(link.href, link.match) ? 'page' : undefined}>
 								<span>{link.label}</span>
 								<svg
 									class="site-header__fish"

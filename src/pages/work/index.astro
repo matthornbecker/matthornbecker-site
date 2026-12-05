@@ -11,12 +11,13 @@ const entries = (await getCollection('work', ({ data }) => !data.draft)).sort(
 
 const allTags = [...new Set(entries.flatMap((entry) => entry.data.tags))].sort();
 
-const description = 'Selected projects — what I built, the tools I used, and what shipped.';
+const description = 'Work resume — roles, skills, and selected projects.';
 ---
 
-<BaseLayout title="Work" description={description}>
+<BaseLayout title="Work Resume" description={description}>
 	<header class="container work-header">
-		<h1>Work</h1>
+		<a class="work-header__back" href="/experience">&larr; Experience</a>
+		<h1>Work Resume</h1>
 		<a class="button button--accent button--small work-header__resume" href={PERSON.resumeUrl}>
 			Download resume (PDF)
 		</a>
@@ -67,6 +68,14 @@ const description = 'Selected projects — what I built, the tools I used, and w
 <style>
 	.work-header {
 		padding-block: var(--space-lg) var(--space-md);
+	}
+
+	.work-header__back {
+		display: inline-block;
+		margin-bottom: var(--space-sm);
+		font-size: 0.875rem;
+		text-decoration: none;
+		color: var(--color-text-muted);
 	}
 
 	.work-header__resume {

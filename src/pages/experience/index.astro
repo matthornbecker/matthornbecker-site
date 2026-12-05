@@ -1,0 +1,148 @@
+---
+// Split landing like /photos: two big panels, one per resume.
+// Optional cover photos: drop life.jpg and/or work.jpg into /public/experience/.
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+function cover(name: string) {
+	for (const ext of ['jpg', 'jpeg', 'png', 'webp', 'avif']) {
+		const file = path.join(process.cwd(), 'public', 'experience', `${name}.${ext}`);
+		if (existsSync(file)) return `/experience/${name}.${ext}`;
+	}
+	return null;
+}
+
+const panels = [
+	{ key: 'life', label: 'Life Resume', blurb: 'Trips, chapters, and the stuff that doesn’t fit on a CV', href: '/experience/life', cover: cover('life') },
+	{ key: 'work', label: 'Work Resume', blurb: 'Roles, skills, and selected projects', href: '/work', cover: cover('work') },
+];
+
+const description = 'Experience, two ways: a life resume and a work resume.';
+---
+
+<BaseLayout title="Experience" description={description}>
+	<h1 class="visually-hidden">Experience</h1>
+	<div class="experience-split full-bleed">
+		{
+			panels.map((panel) => (
+				<a class:list={['experience-split__panel', { 'has-cover': panel.cover }]} href={panel.href}>
+					{panel.cover ? <img src={panel.cover} alt="" loading="eager" decoding="async" /> : <span class="experience-split__placeholder" />}
+					<span class="experience-split__scrim" />
+					<span class="experience-split__text">
+						<span class="experience-split__label">{panel.label}</span>
+						<span class="experience-split__blurb">{panel.blurb}</span>
+					</span>
+				</a>
+			))
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.experience-split {
+		display: flex;
+		min-height: 80vh;
+	}
+
+	.experience-split__panel {
+		position: relative;
+		flex: 1;
+		overflow: hidden;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding: 0 var(--space-md) var(--space-xl);
+		text-decoration: none;
+		color: var(--color-text);
+		text-align: center;
+	}
+
+	.experience-split__panel + .experience-split__panel {
+		border-left: 1px solid var(--color-bg);
+	}
+
+	.experience-split__panel.has-cover {
+		color: #fff;
+	}
+
+	.experience-split__panel img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.5s ease;
+	}
+
+	.experience-split__placeholder {
+		position: absolute;
+		inset: 0;
+		background: var(--color-line);
+		transition: background-color 0.3s ease;
+	}
+
+	.experience-split__scrim {
+		position: absolute;
+		inset: 0;
+		transition: background-color 0.3s ease;
+	}
+
+	.has-cover .experience-split__scrim {
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.5) 100%);
+	}
+
+	.experience-split__text {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		align-items: center;
+	}
+
+	.experience-split__label {
+		font-family: var(--font-serif);
+		font-size: clamp(2rem, 5vw, 3.5rem);
+		line-height: 1;
+		letter-spacing: -0.01em;
+	}
+
+	.experience-split__blurb {
+		font-size: 0.75rem;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		max-width: 28ch;
+	}
+
+	.experience-split__panel:hover img,
+	.experience-split__panel:focus-visible img {
+		transform: scale(1.04);
+	}
+
+	.has-cover:hover .experience-split__scrim,
+	.has-cover:focus-visible .experience-split__scrim {
+		background: rgba(0, 0, 0, 0.55);
+	}
+
+	.experience-split__panel:not(.has-cover):hover .experience-split__placeholder,
+	.experience-split__panel:not(.has-cover):focus-visible .experience-split__placeholder {
+		background: #dcd1c2;
+	}
+
+	@media (max-width: 46rem) {
+		.experience-split {
+			flex-direction: column;
+			min-height: auto;
+		}
+
+		.experience-split__panel {
+			min-height: 50vh;
+		}
+
+		.experience-split__panel + .experience-split__panel {
+			border-left: 0;
+			border-top: 1px solid var(--color-bg);
+		}
+	}
+</style>
