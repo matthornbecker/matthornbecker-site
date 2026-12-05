@@ -62,10 +62,31 @@ async function fetchRecentMedia(accessToken) {
 	return body.data ?? [];
 }
 
+/**
+ * The site's Worker (worker/index.js) refreshes the token automatically and
+ * keeps the latest one in KV. In Cloudflare builds, IG_TOKEN_URL and BUILD_KEY
+ * are set so this script can ask the live Worker for it. Falls back to the
+ * INSTAGRAM_ACCESS_TOKEN env var (e.g. locally, or before the Worker exists).
+ */
+async function tokenFromWorker() {
+	const url = process.env.IG_TOKEN_URL;
+	const key = process.env.BUILD_KEY;
+	if (!url || !key) return null;
+	try {
+		const res = await fetch(url, { headers: { 'x-build-key': key } });
+		const token = res.ok ? (await res.text()).trim() : '';
+		if (token) return token;
+		console.warn(`[generate-instagram] Token endpoint returned HTTP ${res.status}; falling back to INSTAGRAM_ACCESS_TOKEN.`);
+	} catch (err) {
+		console.warn(`[generate-instagram] Could not reach token endpoint (${err.message}); falling back to INSTAGRAM_ACCESS_TOKEN.`);
+	}
+	return null;
+}
+
 async function main() {
 	await mkdir(DATA_DIR, { recursive: true });
 
-	const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
+	const accessToken = (await tokenFromWorker()) ?? process.env.INSTAGRAM_ACCESS_TOKEN;
 	if (!accessToken) {
 		console.warn('[generate-instagram] No INSTAGRAM_ACCESS_TOKEN set — writing an empty feed. See README.md.');
 		await writeFile(OUT_FILE, '[]\n');

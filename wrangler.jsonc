@@ -1,11 +1,26 @@
 {
-	// Deploys this as a purely static site on Cloudflare's Workers platform
-	// (the modern replacement for a classic "Pages" project) — no Worker
-	// script involved, just the static build output from `npm run build`.
+	// Static site (Astro's build output in ./dist) plus a tiny Worker that keeps
+	// the Instagram feed's access token refreshed and rebuilds the site daily.
+	// See worker/index.js. Requests for real files are served straight from
+	// ./dist; anything else goes through the Worker, which hands it back to
+	// the static assets.
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "matthornbecker-site",
 	"compatibility_date": "2026-08-25",
+	"main": "./worker/index.js",
 	"assets": {
-		"directory": "./dist"
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+	"kv_namespaces": [
+		{
+			// Holds the current Instagram token between daily refreshes.
+			"binding": "IG_KV",
+			"id": "9d3dc424ed594823910086e36380fdf3"
+		}
+	],
+	"triggers": {
+		// Daily at 11:23 UTC (about 4:23am Mountain).
+		"crons": ["23 11 * * *"]
 	}
 }
