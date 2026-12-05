@@ -1,0 +1,339 @@
+---
+// Homepage cover: one large photo set in with margins like a framed print,
+// cross-fading to the next every few seconds. Title, place and frame counter
+// under the photo change with it; the bars let visitors jump to a slide.
+// Photos come from /public/hero (or the featured-photo fallback) via
+// src/data/hero.json. Optional per-photo `title` and `location` can be set
+// in that folder's metadata.json.
+interface Photo {
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+	caption?: string | null;
+	title?: string | null;
+	location?: string | null;
+}
+
+interface Props {
+	photos: Photo[];
+	/** Seconds each photo stays up before the next one fades in. */
+	intervalSeconds?: number;
+	/** Length of the cross-fade, in seconds. */
+	fadeSeconds?: number;
+	ctaHref?: string;
+	ctaLabel?: string;
+	fallbackTitle: string;
+	subtitle: string;
+}
+
+const {
+	photos,
+	intervalSeconds = 6,
+	fadeSeconds = 2,
+	ctaHref = '/photos',
+	ctaLabel = 'See the photos',
+	fallbackTitle,
+	subtitle,
+} = Astro.props;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const slides = photos.map((photo, i) => ({
+	...photo,
+	heading: photo.title ?? photo.caption ?? fallbackTitle,
+	place: photo.location ?? '',
+	number: pad(i + 1),
+}));
+const total = pad(slides.length);
+const first = slides[0];
+---
+
+<section
+	class="cover container"
+	aria-roledescription="carousel"
+	aria-label="Featured photos"
+	data-interval={intervalSeconds}
+	style={`--fade: ${fadeSeconds}s`}
+>
+	<div class="cover__rule-row">
+		<span class="cover__rule" aria-hidden="true"></span>
+		<span class="cover__meta">
+			FR. <span data-cover-number>{first ? first.number : '00'}</span> / {total}<span data-cover-place
+				>{first?.place ? ` · ${first.place}` : ''}</span
+			>
+		</span>
+	</div>
+
+	<a class="cover__frame" href={ctaHref}>
+		{
+			slides.length > 0 ? (
+				slides.map((slide, i) => (
+					<img
+						src={slide.src}
+						alt={slide.alt}
+						width={slide.width || undefined}
+						height={slide.height || undefined}
+						class:list={['cover__image', { 'is-active': i === 0 }]}
+						loading={i === 0 ? 'eager' : 'lazy'}
+						fetchpriority={i === 0 ? 'high' : 'auto'}
+						decoding="async"
+						data-heading={slide.heading}
+						data-place={slide.place}
+						data-number={slide.number}
+						aria-hidden={i === 0 ? undefined : 'true'}
+					/>
+				))
+			) : (
+				<span class="cover__empty">Add photos to /public/hero to fill this frame</span>
+			)
+		}
+	</a>
+
+	<div class="cover__footer">
+		<div>
+			<h1 class="cover__title" data-cover-title>{first ? first.heading : fallbackTitle}</h1>
+			<p class="cover__subtitle">{subtitle}</p>
+		</div>
+		<div class="cover__controls">
+			{
+				slides.length > 1 && (
+					<div class="cover__bars">
+						{slides.map((slide, i) => (
+							<button
+								type="button"
+								class="cover__bar"
+								aria-label={`Show photo ${i + 1} of ${slides.length}`}
+								aria-current={i === 0 ? 'true' : undefined}
+								data-index={i}
+							>
+								<span />
+							</button>
+						))}
+					</div>
+				)
+			}
+			<a class="cover__cta" href={ctaHref}>
+				{ctaLabel}
+				<svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.4">
+					<path d="M0 5h16M12 1l4 4-4 4" />
+				</svg>
+			</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	.cover {
+		display: flex;
+		flex-direction: column;
+		gap: 1.75rem;
+		padding-block: var(--space-sm) var(--space-lg);
+	}
+
+	.cover__rule-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-sm);
+	}
+
+	.cover__rule {
+		width: 7.5rem;
+		height: 1px;
+		background: var(--color-text);
+	}
+
+	.cover__meta {
+		font-size: 0.6875rem;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.cover__frame {
+		position: relative;
+		display: block;
+		aspect-ratio: 2 / 1;
+		overflow: hidden;
+		background: var(--color-line);
+	}
+
+	@media (max-width: 640px) {
+		.cover__frame {
+			aspect-ratio: 4 / 5;
+		}
+	}
+
+	.cover__image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		transition: opacity var(--fade, 2s) ease;
+	}
+
+	.cover__image.is-active {
+		opacity: 1;
+	}
+
+	.cover__empty {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: var(--space-sm);
+		text-align: center;
+		font-size: 0.6875rem;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.cover__footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 1.5rem;
+	}
+
+	.cover__title {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-weight: 500;
+		font-size: clamp(2.25rem, 5vw, 3.5rem);
+		line-height: 0.95;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.cover__subtitle {
+		margin: 0.75rem 0 0;
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+	}
+
+	.cover__controls {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+	}
+
+	.cover__bars {
+		display: flex;
+		gap: 2px;
+	}
+
+	.cover__bar {
+		width: 2rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+	}
+
+	.cover__bar span {
+		display: block;
+		width: 1.75rem;
+		height: 2px;
+		background: var(--color-line);
+		transition: background 0.4s ease;
+	}
+
+	.cover__bar[aria-current='true'] span,
+	.cover__bar:hover span,
+	.cover__bar:focus-visible span {
+		background: var(--color-text);
+	}
+
+	.cover__cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 3rem;
+		padding: 0 1.5rem;
+		border: 1px solid var(--color-text);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		text-decoration: none;
+		transition:
+			background 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.cover__cta:hover,
+	.cover__cta:focus-visible {
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cover__image {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	function initCovers() {
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		document.querySelectorAll<HTMLElement>('.cover').forEach((cover) => {
+			if (cover.dataset.ready) return;
+			cover.dataset.ready = 'true';
+
+			const images = Array.from(cover.querySelectorAll<HTMLImageElement>('.cover__image'));
+			if (images.length <= 1) return;
+
+			const bars = Array.from(cover.querySelectorAll<HTMLButtonElement>('.cover__bar'));
+			const title = cover.querySelector<HTMLElement>('[data-cover-title]');
+			const number = cover.querySelector<HTMLElement>('[data-cover-number]');
+			const place = cover.querySelector<HTMLElement>('[data-cover-place]');
+			const intervalMs = Number(cover.dataset.interval ?? 6) * 1000;
+			let active = 0;
+			let timer: number | undefined;
+
+			function show(next: number) {
+				images[active].classList.remove('is-active');
+				images[active].setAttribute('aria-hidden', 'true');
+				bars[active]?.removeAttribute('aria-current');
+				active = next;
+				const img = images[active];
+				img.classList.add('is-active');
+				img.removeAttribute('aria-hidden');
+				bars[active]?.setAttribute('aria-current', 'true');
+				if (title) title.textContent = img.dataset.heading ?? '';
+				if (number) number.textContent = img.dataset.number ?? '';
+				if (place) place.textContent = img.dataset.place ? ` · ${img.dataset.place}` : '';
+			}
+
+			function start() {
+				if (reduceMotion) return;
+				window.clearInterval(timer);
+				timer = window.setInterval(() => show((active + 1) % images.length), intervalMs);
+			}
+
+			bars.forEach((bar, i) =>
+				bar.addEventListener('click', () => {
+					show(i);
+					start();
+				})
+			);
+
+			start();
+		});
+	}
+
+	initCovers();
+	document.addEventListener('astro:page-load', initCovers);
+</script>

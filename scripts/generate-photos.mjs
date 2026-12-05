@@ -84,6 +84,8 @@ async function buildPhotoRecord(dir, urlBase, filename, overrides, category = nu
 		height: meta.height ?? 0,
 		alt: override.alt ?? altFromFilename(filename),
 		caption: override.caption ?? null,
+		title: override.title ?? null,
+		location: override.location ?? null,
 		tags: override.tags ?? [],
 		featured: override.featured === true,
 		date: override.date ?? fileStat.mtime.toISOString(),
