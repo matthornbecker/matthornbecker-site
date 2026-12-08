@@ -1,0 +1,176 @@
+---
+// Film landing: four sections (src/config/film-sections.json), each a card
+// with its newest (or featured) photo as the cover.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PhotoGrid from '../../../components/PhotoGrid.astro';
+import photosData from '../../../data/photos.json';
+import sections from '../../../config/film-sections.json';
+
+type Photo = {
+	slug: string;
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+	caption: string | null;
+	featured: boolean;
+	category: string | null;
+	section?: string | null;
+};
+
+const film = (photosData as Photo[]).filter((p) => p.category === 'film');
+const cards = sections.map((s) => {
+	const inSection = film.filter((p) => p.section === s.slug);
+	return { ...s, count: inSection.length, cover: inSection.find((p) => p.featured) ?? inSection[0] };
+});
+const unsorted = film.filter((p) => !p.section);
+
+const description = 'Film photos in four sections: Roadside, Winter, Rivers & Lakes, and High Country.';
+---
+
+<BaseLayout title="Film" description={description}>
+	<header class="container film-header">
+		<p class="eyebrow"><a href="/photos">Photos</a></p>
+		<h1>Film</h1>
+	</header>
+
+	<section class="container">
+		<ul class="film-sections">
+			{
+				cards.map((card) => (
+					<li>
+						<a class:list={['film-card', { 'has-cover': card.cover }]} href={`/photos/film/${card.slug}`}>
+							{card.cover ? (
+								<img src={card.cover.src} alt="" loading="lazy" decoding="async" />
+							) : (
+								<span class="film-card__placeholder" />
+							)}
+							<span class="film-card__scrim" />
+							<span class="film-card__text">
+								<span class="film-card__label">{card.label}</span>
+								<span class="film-card__meta">
+									{card.count > 0 ? `${card.count} photo${card.count === 1 ? '' : 's'}` : card.blurb}
+								</span>
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	{
+		unsorted.length > 0 && (
+			<section class="container film-unsorted">
+				<h2>More film</h2>
+				<PhotoGrid photos={unsorted} />
+			</section>
+		)
+	}
+</BaseLayout>
+
+<style>
+	.film-header {
+		padding-block: var(--space-lg) var(--space-md);
+	}
+
+	.film-header .eyebrow a {
+		text-decoration: none;
+		color: var(--color-text-muted);
+	}
+
+	.film-sections {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 var(--space-xl);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-md);
+	}
+
+	.film-card {
+		position: relative;
+		display: flex;
+		align-items: flex-end;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		padding: var(--space-md);
+		text-decoration: none;
+		color: var(--color-text);
+	}
+
+	.film-card.has-cover {
+		color: #fff;
+	}
+
+	.film-card img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.5s ease;
+	}
+
+	.film-card__placeholder {
+		position: absolute;
+		inset: 0;
+		background: var(--color-line);
+		transition: background-color 0.3s ease;
+	}
+
+	.film-card__scrim {
+		position: absolute;
+		inset: 0;
+		transition: background-color 0.3s ease;
+	}
+
+	.has-cover .film-card__scrim {
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 100%);
+	}
+
+	.film-card__text {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.film-card__label {
+		font-family: var(--font-serif);
+		font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+		line-height: 1;
+	}
+
+	.film-card__meta {
+		font-size: 0.75rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+	}
+
+	.film-card:hover img,
+	.film-card:focus-visible img {
+		transform: scale(1.04);
+	}
+
+	.has-cover:hover .film-card__scrim,
+	.has-cover:focus-visible .film-card__scrim {
+		background-color: rgba(0, 0, 0, 0.25);
+	}
+
+	.film-card:not(.has-cover):hover .film-card__placeholder,
+	.film-card:not(.has-cover):focus-visible .film-card__placeholder {
+		background: #dcd1c2;
+	}
+
+	.film-unsorted {
+		padding-bottom: var(--space-xl);
+	}
+
+	@media (max-width: 46rem) {
+		.film-sections {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

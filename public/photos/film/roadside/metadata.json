@@ -1,0 +1,3 @@
+{
+  "_comment": "Optional per-photo overrides for this film section, keyed by exact filename (alt, caption, location, featured). Same format as public/photos/film/metadata.json."
+}

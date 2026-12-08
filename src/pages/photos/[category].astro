@@ -3,10 +3,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PhotoGrid from '../../components/PhotoGrid.astro';
 import photosData from '../../data/photos.json';
 
+// Film has its own pages (src/pages/photos/film/), split into sections.
 export function getStaticPaths() {
 	return [
 		{ params: { category: 'digital' }, props: { label: 'Digital' } },
-		{ params: { category: 'film' }, props: { label: 'Film' } },
 	];
 }
 

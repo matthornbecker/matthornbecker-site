@@ -93,11 +93,39 @@ async function buildPhotoRecord(dir, urlBase, filename, overrides, category = nu
 	};
 }
 
+/** Film is split into sections, one subfolder each (src/config/film-sections.json):
+ * /public/photos/film/<section>/. Photos left loose in /public/photos/film still
+ * work; they just have no section. */
+async function readSections(category) {
+	if (category !== 'film') return [];
+	const raw = await readFile(path.join(ROOT, 'src', 'config', 'film-sections.json'), 'utf-8');
+	return JSON.parse(raw).map((s) => s.slug);
+}
+
 async function buildCategory(category, dir) {
 	await mkdir(dir, { recursive: true });
 	const overrides = await readMetadataOverrides(dir);
 	const files = await listImageFiles(dir);
-	return Promise.all(files.map((filename) => buildPhotoRecord(dir, `/photos/${category}`, filename, overrides, category)));
+	const loose = await Promise.all(
+		files.map((filename) => buildPhotoRecord(dir, `/photos/${category}`, filename, overrides, category))
+	);
+
+	const sectioned = [];
+	for (const section of await readSections(category)) {
+		const sectionDir = path.join(dir, section);
+		await mkdir(sectionDir, { recursive: true });
+		const sectionOverrides = { ...overrides, ...(await readMetadataOverrides(sectionDir)) };
+		const sectionFiles = await listImageFiles(sectionDir);
+		const records = await Promise.all(
+			sectionFiles.map((filename) =>
+				buildPhotoRecord(sectionDir, `/photos/${category}/${section}`, filename, sectionOverrides, category)
+			)
+		);
+		// Prefix slugs so the same filename in two sections can't collide.
+		sectioned.push(...records.map((r) => ({ ...r, slug: `${section}-${r.slug}`, section })));
+	}
+
+	return [...loose.map((r) => ({ ...r, section: null })), ...sectioned];
 }
 
 async function main() {

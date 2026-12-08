@@ -107,3 +107,16 @@ The homepage's "On Instagram" section is generated at build time by `scripts/gen
 - Build command: `npm run build`
 - Output directory: `dist`
 - Any push to `main` (including a photo added via GitHub's web UI) triggers a rebuild.
+
+### Film sections
+
+Film is split into four sections, each its own folder and page:
+
+| Section | Folder | Page |
+| --- | --- | --- |
+| Roadside | `public/photos/film/roadside/` | `/photos/film/roadside` |
+| Winter | `public/photos/film/winter/` | `/photos/film/winter` |
+| Rivers & Lakes | `public/photos/film/rivers-and-lakes/` | `/photos/film/rivers-and-lakes` |
+| High Country | `public/photos/film/high-country/` | `/photos/film/high-country` |
+
+Drop scans into the right folder. Each folder has its own optional `metadata.json` (same format as above). A photo marked `"featured": true` becomes that section's cover on /photos/film; otherwise the newest one is. Names and blurbs live in `src/config/film-sections.json`.

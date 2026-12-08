@@ -1,0 +1,6 @@
+[
+	{ "slug": "roadside", "label": "Roadside", "blurb": "Gas stations, small towns, and everything between trailheads" },
+	{ "slug": "winter", "label": "Winter", "blurb": "Ski patrol, storm days, and cold light" },
+	{ "slug": "rivers-and-lakes", "label": "Rivers & Lakes", "blurb": "Float trips and time on the water" },
+	{ "slug": "high-country", "label": "High Country", "blurb": "Peaks, ridgelines, and the places above treeline" }
+]
