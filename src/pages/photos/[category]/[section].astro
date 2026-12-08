@@ -11,7 +11,7 @@ const LABELS: Record<string, string> = { film: 'Film', digital: 'Digital' };
 
 export function getStaticPaths() {
 	const all = config as unknown as Record<string, Section[]>;
-	return Object.keys(LABELS).flatMap((category) =>
+	return ['film', 'digital'].flatMap((category) =>
 		(all[category] ?? []).map((section) => ({
 			params: { category, section: section.slug },
 			props: { section, siblings: all[category] },

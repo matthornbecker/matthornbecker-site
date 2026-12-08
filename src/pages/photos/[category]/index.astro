@@ -10,7 +10,7 @@ import config from '../../../config/photo-sections.json';
 const LABELS: Record<string, string> = { film: 'Film', digital: 'Digital' };
 
 export function getStaticPaths() {
-	return Object.keys(LABELS).map((category) => ({ params: { category } }));
+	return ['film', 'digital'].map((category) => ({ params: { category } }));
 }
 
 type Photo = {
