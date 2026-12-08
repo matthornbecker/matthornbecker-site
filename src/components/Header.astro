@@ -1,5 +1,14 @@
 ---
 import { NAV_LINKS, SITE_TITLE } from '../consts';
+import photoSections from '../config/photo-sections.json';
+
+// Photos dropdown: Film and Digital, each with a fly-out of its sections.
+type Section = { slug: string; label: string };
+const sectionsBy = photoSections as unknown as Record<string, Section[]>;
+const photoMenu = [
+	{ key: 'film', label: 'Film' },
+	{ key: 'digital', label: 'Digital' },
+].map((c) => ({ ...c, href: `/photos/${c.key}`, sections: sectionsBy[c.key] ?? [] }));
 
 const currentPath = Astro.url.pathname;
 
@@ -16,7 +25,7 @@ function isActive(href: string, match?: string[]) {
 			<ul class="site-header__nav">
 				{
 					NAV_LINKS.map((link) => (
-						<li>
+						<li class:list={{ 'has-menu': link.href === '/photos' }}>
 							<a class="site-header__link" href={link.href} aria-current={isActive(link.href, link.match) ? 'page' : undefined}>
 								<span>{link.label}</span>
 								<svg
@@ -36,6 +45,31 @@ function isActive(href: string, match?: string[]) {
 									<circle cx="5.5" cy="11" r="0.7" fill="currentColor" stroke="none" />
 								</svg>
 							</a>
+							{link.href === '/photos' && (
+								<div class="site-menu">
+									<ul class="site-menu__list" aria-label="Photos">
+										{photoMenu.map((cat) => (
+											<li class="site-menu__item">
+												<a class="site-menu__link" href={cat.href}>
+													<svg class="site-menu__chevron" aria-hidden="true" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.4">
+														<path d="M6 1 1 6l5 5" />
+													</svg>
+													{cat.label}
+												</a>
+												<ul class="site-menu__sub" aria-label={`${cat.label} sections`}>
+													{cat.sections.map((s) => (
+														<li>
+															<a class="site-menu__link" href={`${cat.href}/${s.slug}`}>
+																{s.label}
+															</a>
+														</li>
+													))}
+												</ul>
+											</li>
+										))}
+									</ul>
+								</div>
+							)}
 						</li>
 					))
 				}
@@ -101,5 +135,105 @@ function isActive(href: string, match?: string[]) {
 	.site-header__link:hover,
 	.site-header__link:focus-visible {
 		color: var(--color-accent);
+	}
+
+	/* ---- Photos dropdown ---------------------------------------------- */
+	.has-menu {
+		position: relative;
+	}
+
+	.site-menu {
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		padding-top: 0.5rem; /* hover bridge between the link and the menu */
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 0.15s ease,
+			visibility 0s linear 0.15s;
+	}
+
+	.has-menu:hover > .site-menu,
+	.has-menu:focus-within > .site-menu {
+		opacity: 1;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+
+	.site-menu__list,
+	.site-menu__sub {
+		list-style: none;
+		margin: 0;
+		padding: 0.4rem 0;
+		min-width: 9.5rem;
+		background: var(--color-bg-elevated);
+		border: 1px solid var(--color-line);
+		box-shadow: 0 10px 30px rgba(33, 29, 24, 0.08);
+	}
+
+	.site-menu__item {
+		position: relative;
+	}
+
+	.site-menu__link {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 44px;
+		padding: 0 1.1rem;
+		font-size: 0.9375rem;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			color 0.15s ease,
+			background-color 0.15s ease;
+	}
+
+	.site-menu__link:hover,
+	.site-menu__link:focus-visible {
+		color: var(--color-accent);
+		background: var(--color-bg);
+	}
+
+	.site-menu__chevron {
+		width: 0.45rem;
+		height: auto;
+		color: var(--color-text-muted);
+	}
+
+	/* Sections fly out to the left (the nav sits near the right edge). */
+	.site-menu__sub {
+		position: absolute;
+		top: -0.4rem;
+		right: 100%;
+		margin-right: -1px;
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 0.15s ease,
+			visibility 0s linear 0.15s;
+	}
+
+	.site-menu__item:hover > .site-menu__sub,
+	.site-menu__item:focus-within > .site-menu__sub {
+		opacity: 1;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+
+	.site-menu__item:hover > .site-menu__link,
+	.site-menu__item:focus-within > .site-menu__link {
+		color: var(--color-accent);
+		background: var(--color-bg);
+	}
+
+	/* Phones and tablets: no hover, so tapping Photos just opens the page,
+	   which already has Film/Digital and their sections. */
+	@media (hover: none), (max-width: 46rem) {
+		.site-menu {
+			display: none;
+		}
 	}
 </style>
