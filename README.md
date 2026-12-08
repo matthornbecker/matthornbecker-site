@@ -110,13 +110,14 @@ The homepage's "On Instagram" section is generated at build time by `scripts/gen
 
 ### Film sections
 
-Film is split into four sections, each its own folder and page:
+Film is split into five sections, each its own folder and page:
 
 | Section | Folder | Page |
 | --- | --- | --- |
-| Roadside | `public/photos/film/roadside/` | `/photos/film/roadside` |
+| Mile Markers | `public/photos/film/mile-markers/` | `/photos/film/mile-markers` |
 | Winter | `public/photos/film/winter/` | `/photos/film/winter` |
 | Rivers & Lakes | `public/photos/film/rivers-and-lakes/` | `/photos/film/rivers-and-lakes` |
 | High Country | `public/photos/film/high-country/` | `/photos/film/high-country` |
+| Home | `public/photos/film/home/` | `/photos/film/home` |
 
 Drop scans into the right folder. Each folder has its own optional `metadata.json` (same format as above). A photo marked `"featured": true` becomes that section's cover on /photos/film; otherwise the newest one is. Names and blurbs live in `src/config/film-sections.json`.
