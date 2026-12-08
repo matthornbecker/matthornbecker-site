@@ -93,13 +93,13 @@ async function buildPhotoRecord(dir, urlBase, filename, overrides, category = nu
 	};
 }
 
-/** Film is split into sections, one subfolder each (src/config/film-sections.json):
- * /public/photos/film/<section>/. Photos left loose in /public/photos/film still
- * work; they just have no section. */
+/** Each category is split into sections, one subfolder each
+ * (src/config/photo-sections.json): /public/photos/<category>/<section>/.
+ * Photos left loose in /public/photos/<category> still work; they just have
+ * no section. */
 async function readSections(category) {
-	if (category !== 'film') return [];
-	const raw = await readFile(path.join(ROOT, 'src', 'config', 'film-sections.json'), 'utf-8');
-	return JSON.parse(raw).map((s) => s.slug);
+	const raw = await readFile(path.join(ROOT, 'src', 'config', 'photo-sections.json'), 'utf-8');
+	return (JSON.parse(raw)[category] ?? []).map((s) => s.slug);
 }
 
 async function buildCategory(category, dir) {

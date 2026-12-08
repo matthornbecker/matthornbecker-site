@@ -1,0 +1,17 @@
+{
+	"_comment": "Sections for each photo category. Each section is a folder at public/photos/<category>/<slug>/ and a page at /photos/<category>/<slug>. Order here is the order on the page.",
+	"film": [
+		{ "slug": "mile-markers", "label": "Mile Markers" },
+		{ "slug": "winter", "label": "Winter" },
+		{ "slug": "rivers-and-lakes", "label": "Rivers & Lakes" },
+		{ "slug": "high-country", "label": "High Country" },
+		{ "slug": "home", "label": "Home" }
+	],
+	"digital": [
+		{ "slug": "mile-markers", "label": "Mile Markers" },
+		{ "slug": "winter", "label": "Winter" },
+		{ "slug": "rivers-and-lakes", "label": "Rivers & Lakes" },
+		{ "slug": "high-country", "label": "High Country" },
+		{ "slug": "flight-log", "label": "Flight Log" }
+	]
+}

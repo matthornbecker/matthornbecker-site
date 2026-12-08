@@ -1,13 +1,22 @@
 ---
-// One film section, e.g. /photos/film/winter. Photos come from
-// /public/photos/film/<section>/.
+// One section of a category, e.g. /photos/film/winter. Photos come from
+// /public/photos/<category>/<section>/.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PhotoGrid from '../../../components/PhotoGrid.astro';
 import photosData from '../../../data/photos.json';
-import sections from '../../../config/film-sections.json';
+import config from '../../../config/photo-sections.json';
+
+type Section = { slug: string; label: string };
+const LABELS: Record<string, string> = { film: 'Film', digital: 'Digital' };
 
 export function getStaticPaths() {
-	return sections.map((s) => ({ params: { section: s.slug }, props: { section: s } }));
+	const all = config as unknown as Record<string, Section[]>;
+	return Object.keys(LABELS).flatMap((category) =>
+		(all[category] ?? []).map((section) => ({
+			params: { category, section: section.slug },
+			props: { section, siblings: all[category] },
+		}))
+	);
 }
 
 type Photo = {
@@ -21,16 +30,17 @@ type Photo = {
 	section?: string | null;
 };
 
-const { section } = Astro.props as { section: { slug: string; label: string; blurb: string } };
-const photos = (photosData as Photo[]).filter((p) => p.category === 'film' && p.section === section.slug);
-const others = sections.filter((s) => s.slug !== section.slug);
+const { category } = Astro.params as { category: string };
+const { section, siblings } = Astro.props as { section: Section; siblings: Section[] };
+const label = LABELS[category];
+const photos = (photosData as Photo[]).filter((p) => p.category === category && p.section === section.slug);
+const others = siblings.filter((s) => s.slug !== section.slug);
 ---
 
-<BaseLayout title={`${section.label} · Film`} description={`${section.label}: ${section.blurb}.`}>
+<BaseLayout title={`${section.label} · ${label}`} description={`${label} photos: ${section.label}.`}>
 	<header class="container section-header">
-		<p class="eyebrow"><a href="/photos">Photos</a> / <a href="/photos/film">Film</a></p>
+		<p class="eyebrow"><a href="/photos">Photos</a> / <a href={`/photos/${category}`}>{label}</a></p>
 		<h1>{section.label}</h1>
-		<p>{section.blurb}</p>
 	</header>
 
 	<section class="container">
@@ -39,17 +49,17 @@ const others = sections.filter((s) => s.slug !== section.slug);
 				<PhotoGrid photos={photos} />
 			) : (
 				<p class="section-empty">
-					No photos here yet. Drop film scans into <code>{`/public/photos/film/${section.slug}`}</code> and they'll
+					No photos here yet. Drop photos into <code>{`/public/photos/${category}/${section.slug}`}</code> and they'll
 					show up on the next build.
 				</p>
 			)
 		}
 	</section>
 
-	<nav class="container section-others" aria-label="Other film sections">
+	<nav class="container section-others" aria-label={`Other ${label.toLowerCase()} sections`}>
 		{
 			others.map((s) => (
-				<a href={`/photos/film/${s.slug}`}>
+				<a href={`/photos/${category}/${s.slug}`}>
 					{s.label} <span aria-hidden="true">&rarr;</span>
 				</a>
 			))

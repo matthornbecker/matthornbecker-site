@@ -1,10 +1,17 @@
 ---
-// Film landing: one card per section (src/config/film-sections.json), each a card
-// with its newest (or featured) photo as the cover.
+// Category landing (/photos/film, /photos/digital): one card per section
+// from src/config/photo-sections.json, each using a featured (or the newest)
+// photo of that section as its cover.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PhotoGrid from '../../../components/PhotoGrid.astro';
 import photosData from '../../../data/photos.json';
-import sections from '../../../config/film-sections.json';
+import config from '../../../config/photo-sections.json';
+
+const LABELS: Record<string, string> = { film: 'Film', digital: 'Digital' };
+
+export function getStaticPaths() {
+	return Object.keys(LABELS).map((category) => ({ params: { category } }));
+}
 
 type Photo = {
 	slug: string;
@@ -17,21 +24,25 @@ type Photo = {
 	category: string | null;
 	section?: string | null;
 };
+type Section = { slug: string; label: string };
 
-const film = (photosData as Photo[]).filter((p) => p.category === 'film');
+const { category } = Astro.params as { category: string };
+const label = LABELS[category];
+const sections = ((config as unknown as Record<string, Section[]>)[category] ?? []) as Section[];
+const inCategory = (photosData as Photo[]).filter((p) => p.category === category);
 const cards = sections.map((s) => {
-	const inSection = film.filter((p) => p.section === s.slug);
-	return { ...s, count: inSection.length, cover: inSection.find((p) => p.featured) ?? inSection[0] };
+	const inSection = inCategory.filter((p) => p.section === s.slug);
+	return { ...s, cover: inSection.find((p) => p.featured) ?? inSection[0] };
 });
-const unsorted = film.filter((p) => !p.section);
+const unsorted = inCategory.filter((p) => !p.section);
 
-const description = `Film photos in ${sections.length} sections: ${sections.map((s) => s.label).join(', ')}.`;
+const description = `${label} photos: ${sections.map((s) => s.label).join(', ')}.`;
 ---
 
-<BaseLayout title="Film" description={description}>
+<BaseLayout title={label} description={description}>
 	<header class="container film-header">
 		<p class="eyebrow"><a href="/photos">Photos</a></p>
-		<h1>Film</h1>
+		<h1>{label}</h1>
 	</header>
 
 	<section class="container">
@@ -39,19 +50,14 @@ const description = `Film photos in ${sections.length} sections: ${sections.map(
 			{
 				cards.map((card) => (
 					<li>
-						<a class:list={['film-card', { 'has-cover': card.cover }]} href={`/photos/film/${card.slug}`}>
+						<a class:list={['film-card', { 'has-cover': card.cover }]} href={`/photos/${category}/${card.slug}`}>
 							{card.cover ? (
 								<img src={card.cover.src} alt="" loading="lazy" decoding="async" />
 							) : (
 								<span class="film-card__placeholder" />
 							)}
 							<span class="film-card__scrim" />
-							<span class="film-card__text">
-								<span class="film-card__label">{card.label}</span>
-								<span class="film-card__meta">
-									{card.count > 0 ? `${card.count} photo${card.count === 1 ? '' : 's'}` : card.blurb}
-								</span>
-							</span>
+							<span class="film-card__label">{card.label}</span>
 						</a>
 					</li>
 				))
@@ -62,7 +68,7 @@ const description = `Film photos in ${sections.length} sections: ${sections.map(
 	{
 		unsorted.length > 0 && (
 			<section class="container film-unsorted">
-				<h2>More film</h2>
+				<h2>More {label.toLowerCase()}</h2>
 				<PhotoGrid photos={unsorted} />
 			</section>
 		)
@@ -138,24 +144,12 @@ const description = `Film photos in ${sections.length} sections: ${sections.map(
 		background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 100%);
 	}
 
-	.film-card__text {
+	.film-card__label {
 		position: relative;
 		z-index: 1;
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
-
-	.film-card__label {
 		font-family: var(--font-serif);
 		font-size: clamp(1.75rem, 3.5vw, 2.5rem);
 		line-height: 1;
-	}
-
-	.film-card__meta {
-		font-size: 0.75rem;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
 	}
 
 	.film-card:hover img,

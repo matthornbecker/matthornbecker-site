@@ -108,16 +108,16 @@ The homepage's "On Instagram" section is generated at build time by `scripts/gen
 - Output directory: `dist`
 - Any push to `main` (including a photo added via GitHub's web UI) triggers a rebuild.
 
-### Film sections
+### Photo sections
 
-Film is split into five sections, each its own folder and page:
+Film and Digital are each split into five sections. Each section is a folder and a page:
 
-| Section | Folder | Page |
+| Section | Film | Digital |
 | --- | --- | --- |
-| Mile Markers | `public/photos/film/mile-markers/` | `/photos/film/mile-markers` |
-| Winter | `public/photos/film/winter/` | `/photos/film/winter` |
-| Rivers & Lakes | `public/photos/film/rivers-and-lakes/` | `/photos/film/rivers-and-lakes` |
-| High Country | `public/photos/film/high-country/` | `/photos/film/high-country` |
-| Home | `public/photos/film/home/` | `/photos/film/home` |
+| Mile Markers | `public/photos/film/mile-markers/` | `public/photos/digital/mile-markers/` |
+| Winter | `public/photos/film/winter/` | `public/photos/digital/winter/` |
+| Rivers & Lakes | `public/photos/film/rivers-and-lakes/` | `public/photos/digital/rivers-and-lakes/` |
+| High Country | `public/photos/film/high-country/` | `public/photos/digital/high-country/` |
+| Home / Flight Log | `public/photos/film/home/` | `public/photos/digital/flight-log/` |
 
-Drop scans into the right folder. Each folder has its own optional `metadata.json` (same format as above). A photo marked `"featured": true` becomes that section's cover on /photos/film; otherwise the newest one is. Names and blurbs live in `src/config/film-sections.json`.
+Pages follow the folders, e.g. `/photos/film/winter` or `/photos/digital/flight-log`. Drop photos into the right folder. Each folder has its own optional `metadata.json` (same format as above). A photo marked `"featured": true` becomes that section's cover card; otherwise the newest one is. Section names and order live in `src/config/photo-sections.json`.
