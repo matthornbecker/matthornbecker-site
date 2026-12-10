@@ -140,13 +140,25 @@ async function main() {
 
 	const heroOverrides = await readMetadataOverrides(HERO_DIR);
 	const heroFiles = await listImageFiles(HERO_DIR);
-	let hero = await Promise.all(heroFiles.map((filename) => buildPhotoRecord(HERO_DIR, '/hero', filename, heroOverrides)));
+	// The homepage cover frame is wide (2:1 on laptops, 3:2 on phones), so only
+	// landscape photos 3:2 or wider go into it; portraits and squares would be
+	// cropped too hard.
+	const MIN_COVER_RATIO = 1.45;
+	const fitsCover = (p) => p.width > 0 && p.height > 0 && p.width / p.height >= MIN_COVER_RATIO;
+	const COVER_COUNT = 12;
 
-	// No dedicated /public/hero images? Fall back to featured (or newest) gallery photos
-	// so the homepage still has something to rotate through.
+	let hero = (
+		await Promise.all(heroFiles.map((filename) => buildPhotoRecord(HERO_DIR, '/hero', filename, heroOverrides)))
+	).filter(fitsCover);
+
+	// No dedicated /public/hero images? Fall back to gallery photos that fit:
+	// featured ones if any, otherwise an even spread across all sections.
 	if (hero.length === 0 && photos.length > 0) {
-		const featured = photos.filter((p) => p.featured);
-		hero = (featured.length > 0 ? featured : photos).slice(0, 8);
+		const fitting = photos.filter(fitsCover);
+		const featured = fitting.filter((p) => p.featured);
+		const pool = featured.length > 0 ? featured : fitting;
+		const step = Math.max(1, Math.floor(pool.length / COVER_COUNT));
+		hero = pool.filter((_, i) => i % step === 0).slice(0, COVER_COUNT);
 	}
 
 	await writeFile(path.join(DATA_DIR, 'photos.json'), JSON.stringify(photos, null, 2) + '\n');
